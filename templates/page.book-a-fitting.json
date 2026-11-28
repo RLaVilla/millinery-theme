@@ -87,7 +87,11 @@
     },
     "proof": {
       "type": "mil-proof",
-      "settings": {}
+      "settings": {
+        "heading": "In the studio",
+        "credit": "",
+        "cta_label": "Book your fitting"
+      }
     },
     "visit": {
       "type": "mil-visit",
