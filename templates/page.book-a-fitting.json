@@ -41,6 +41,7 @@
         "title": "Reserve your fitting.",
         "text": "<p>Come to my Keansburg studio for a one-on-one consultation. We take your measurements and choose the material, silhouette and details for a hat made to your head.</p>",
         "image": "shopify://shop_images/IMG_2154.jpg",
+        "video": "shopify://files/videos/millinery-hero.mov",
         "form_title": "Reserve a slot",
         "interests": "A custom hat\nA ready-to-wear hat\nA gift\nJust browsing / not sure yet",
         "button": "Reserve my slot",
