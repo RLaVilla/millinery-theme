@@ -13,6 +13,7 @@
       "type": "mil-fitting",
       "settings": {
         "image": "shopify://shop_images/580A3703.jpg",
+        "video": "shopify://files/videos/millinery-our-story.mp4",
         "flip": true,
         "tag": "Our story",
         "title": "Who we are",
@@ -20,9 +21,21 @@
         "text": "<p>Carly’s story goes here — how she started making hats, and what goes into every one.</p>",
         "card_title": "",
         "cta1_label": "Reserve a fitting",
+        "cta1_link": "",
         "cta2_label": "Shop the collection",
         "cta2_link": "shopify://collections/western-romance-fall-winter-2026",
-        "note": ""
+        "note": "",
+        "pad_top": 24,
+        "pad_bottom": 120
+      }
+    },
+    "film": {
+      "type": "mil-film",
+      "settings": {
+        "caption": "",
+        "max_width": 1300,
+        "pad_top": 0,
+        "pad_bottom": 96
       }
     },
     "process": {
@@ -33,7 +46,8 @@
           "settings": {
             "title": "The material",
             "text": "Fur felt, Milan straw, sisal or raffia, chosen for the style of the hat.",
-            "image": "shopify://shop_images/DE159E0F-2564-4088-9AF7-2AAC5009035C-modified.jpg"
+            "image": "shopify://shop_images/DE159E0F-2564-4088-9AF7-2AAC5009035C-modified.jpg",
+            "link": ""
           }
         },
         "c2": {
@@ -41,7 +55,8 @@
           "settings": {
             "title": "Blocking",
             "text": "The material is steamed and stretched over a wooden hat block by hand.",
-            "image": "shopify://shop_images/A0443053-1584-48A0-9A87-15A8EF3B9DB6-modified.jpg"
+            "image": "shopify://shop_images/A0443053-1584-48A0-9A87-15A8EF3B9DB6-modified.jpg",
+            "link": ""
           }
         },
         "c3": {
@@ -49,7 +64,8 @@
           "settings": {
             "title": "Shaping",
             "text": "The crown is shaped and the brim is trimmed and set.",
-            "image": "shopify://shop_images/B0FD548B-C426-4E49-B981-C1468AD627E0.jpg"
+            "image": "shopify://shop_images/B0FD548B-C426-4E49-B981-C1468AD627E0.jpg",
+            "link": ""
           }
         },
         "c4": {
@@ -57,7 +73,8 @@
           "settings": {
             "title": "Finishing",
             "text": "A leather sweatband and petersham ribbon are sewn in, with a silk lining for fur felts.",
-            "image": "shopify://shop_images/87981A1D-6D3F-405D-ACBE-D24958312998-modified.jpg"
+            "image": "shopify://shop_images/87981A1D-6D3F-405D-ACBE-D24958312998-modified.jpg",
+            "link": ""
           }
         }
       },
@@ -69,14 +86,12 @@
       ],
       "settings": {
         "heading": "How a hat is made",
+        "layout": "feature",
+        "autoplay": true,
         "kicker": "",
         "pad_top": 0,
         "pad_bottom": 144
       }
-    },
-    "film": {
-      "type": "mil-film",
-      "settings": {}
     }
   },
   "order": [
