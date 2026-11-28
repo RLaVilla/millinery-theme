@@ -23,7 +23,8 @@
         "btn1_link": "shopify://collections/western-romance-fall-winter-2026",
         "btn2_label": "Book a fitting",
         "btn2_link": "",
-        "pad_bottom": 96
+        "pad_bottom": 96,
+        "title_font": "mono"
       }
     },
     "process": {
@@ -168,7 +169,7 @@
         "image": "shopify://shop_images/Chopper_Corner.jpg",
         "focus": "center",
         "shade": 40,
-        "kicker": "Handmade · New",
+        "kicker": "Handmade \u00b7 New",
         "title": "Handmade Vintage Leather Belts",
         "text": "<p>Made by Carly and Joe, and personalized with engraving.</p>",
         "btn1_label": "Shop the belts",
@@ -186,7 +187,7 @@
           "type": "spec",
           "settings": {
             "label": "Material",
-            "value": "Fur felt · Milan straw · sisal · raffia"
+            "value": "Fur felt \u00b7 Milan straw \u00b7 sisal \u00b7 raffia"
           }
         },
         "s2": {
@@ -207,7 +208,7 @@
           "type": "spec",
           "settings": {
             "label": "Finishing",
-            "value": "Ribbon · leather hatband · hat chain"
+            "value": "Ribbon \u00b7 leather hatband \u00b7 hat chain"
           }
         },
         "s5": {
@@ -228,7 +229,7 @@
       "settings": {
         "image": "shopify://shop_images/BF61F5CE-8EC9-49EF-B68B-53B2C6B74912.jpg",
         "flip": true,
-        "tag": "Custom · By appointment",
+        "tag": "Custom \u00b7 By appointment",
         "title": "A hat made just for you.",
         "use_page_content": false,
         "text": "<p>Book a consultation at the studio. We take your measurements and choose the material, silhouette and details together.</p>",
@@ -237,7 +238,7 @@
         "cta1_link": "",
         "cta2_label": "",
         "cta2_link": "shopify://collections/all",
-        "note": "Custom hats from $695 · Pickup date confirmed at your fitting",
+        "note": "Custom hats from $695 \u00b7 Pickup date confirmed at your fitting",
         "pad_top": 0,
         "pad_bottom": 120
       }

@@ -35,7 +35,7 @@
       {%- if section.settings.tag != blank -%}
         <span class="mil-tag mil-hero__tag">{{ section.settings.tag }}</span>
       {%- endif -%}
-      <h1 class="mil-hero__title">{{ section.settings.title }}</h1>
+      <h1 class="mil-hero__title{% if section.settings.title_font == 'mono' %} mil-hero__title--mono{% endif %}">{{ section.settings.title }}</h1>
     </div>
     <div class="mil-hero__side">
       {%- if section.settings.text != blank -%}
@@ -101,6 +101,7 @@
   #shopify-section-{{ section.id }} .mil-hero--split .mil-hero__img img { object-position: {{ section.settings.focus }}; }
   .mil-hero--split .mil-hero__band { display: block; padding: 0; }
   .mil-hero--split .mil-hero__title { margin: 18px 0 18px; font-size: clamp(42px, 5vw, 80px); }
+  .mil-hero .mil-hero__title--mono { font: 400 clamp(30px, 3.6vw, 54px) / 1.1 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.06em; }
   .mil-hero--split .mil-hero__text { margin-bottom: 4px; }
 
   @media (max-width: 899px) {
@@ -140,6 +141,7 @@
     { "type": "image_picker", "id": "image_2", "label": "Image (right)", "info": "Wide layout only. Optional; hidden on mobile." },
     { "type": "text", "id": "tag", "label": "Tag", "default": "Made by hand · Keansburg, NJ" },
     { "type": "text", "id": "title", "label": "Headline", "default": "Hats, made by hand." },
+    { "type": "select", "id": "title_font", "label": "Headline font", "options": [{ "value": "serif", "label": "Serif (italic style)" }, { "value": "mono", "label": "Typewriter (matches buttons)" }], "default": "serif" },
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Felt hats shaped, banded and finished in our studio, made to be worn for years.</p>" },
     { "type": "text", "id": "btn1_label", "label": "Main button", "default": "Shop all hats" },
     { "type": "url", "id": "btn1_link", "label": "Main button link", "info": "Leave empty for all products." },
