@@ -19,6 +19,8 @@
             "kind": "Magazine feature",
             "title": "Carly LaManna: Making of a Modern Milliner",
             "byline": "By Kristin Accorsi",
+            "image": "shopify://shop_images/IMG_8668.png",
+            "link": "",
             "link_label": "Read"
           }
         },
@@ -29,6 +31,8 @@
             "kind": "Newspaper",
             "title": "Keansburg woman finds passion for making hats",
             "byline": "By Susan Bloom",
+            "image": "shopify://shop_images/IMG_2615.jpg",
+            "link": "",
             "link_label": "Read"
           }
         },
@@ -36,8 +40,9 @@
           "type": "item",
           "settings": {
             "outlet": "NBC New York",
-            "kind": "TV \u00b7 New York Live",
+            "kind": "TV · New York Live",
             "title": "Meet the New Jersey woman crafting custom hats in her backyard",
+            "byline": "",
             "link": "https://www.nbcnewyork.com/video/entertainment/the-scene/new-york-live/meet-the-new-jersey-woman-crafting-custom-hats-in-her-backyard/6510779/",
             "link_label": "Watch the segment"
           }
@@ -47,6 +52,10 @@
           "settings": {
             "outlet": "Hamptons Social Magazine",
             "kind": "Magazine",
+            "title": "",
+            "byline": "",
+            "image": "shopify://shop_images/IMG_7630.png",
+            "link": "",
             "link_label": "Read"
           }
         },
@@ -56,6 +65,8 @@
             "outlet": "Bloomingdale's",
             "kind": "Pop-up",
             "title": "Pop-up at Bloomingdale's, The Grove in Shrewsbury",
+            "byline": "",
+            "link": "",
             "link_label": "Read"
           }
         }
@@ -71,6 +82,8 @@
         "layout": "cards",
         "heading": "Press",
         "kicker": "& pop-ups",
+        "button": "Read the press",
+        "page_link": "",
         "pad_top": 48,
         "pad_bottom": 120
       }
