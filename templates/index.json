@@ -13,6 +13,7 @@
       "type": "mil-hero",
       "settings": {
         "layout": "split",
+        "video": "shopify://files/videos/millinery-hero.mov",
         "image_1": "shopify://shop_images/580A3703.jpg",
         "focus": "center",
         "tag": "Since 2022",
@@ -80,11 +81,76 @@
         "pad_bottom": 120
       }
     },
+    "press": {
+      "type": "mil-press",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "outlet": "Vue Magazine",
+            "kind": "",
+            "title": "",
+            "byline": "",
+            "link": "",
+            "link_label": "Read"
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "outlet": "Asbury Park Press",
+            "kind": "",
+            "title": "",
+            "byline": "",
+            "link": "",
+            "link_label": "Read"
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "outlet": "NBC New York",
+            "kind": "",
+            "title": "",
+            "byline": "",
+            "link": "",
+            "link_label": "Read"
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "outlet": "Hamptons Social Magazine",
+            "kind": "",
+            "title": "",
+            "byline": "",
+            "link": "",
+            "link_label": "Read"
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "settings": {
+        "layout": "strip",
+        "heading": "As seen in",
+        "kicker": "",
+        "button": "Read the press",
+        "page_link": "",
+        "pad_top": 0,
+        "pad_bottom": 64
+      }
+    },
     "current": {
       "type": "mil-feature-collection",
       "settings": {
         "heading": "",
         "collection": "western-romance-fall-winter-2026",
+        "video": "shopify://files/videos/millinery-collection.mp4",
         "image": "shopify://shop_images/IMG_9797.jpg",
         "kicker": "Fall / Winter",
         "title": "",
@@ -102,7 +168,7 @@
         "image": "shopify://shop_images/Chopper_Corner.jpg",
         "focus": "center",
         "shade": 40,
-        "kicker": "Handmade \u00b7 New",
+        "kicker": "Handmade · New",
         "title": "Handmade Vintage Leather Belts",
         "text": "<p>Made by Carly and Joe, and personalized with engraving.</p>",
         "btn1_label": "Shop the belts",
@@ -120,7 +186,7 @@
           "type": "spec",
           "settings": {
             "label": "Material",
-            "value": "Fur felt \u00b7 Milan straw \u00b7 sisal \u00b7 raffia"
+            "value": "Fur felt · Milan straw · sisal · raffia"
           }
         },
         "s2": {
@@ -141,7 +207,7 @@
           "type": "spec",
           "settings": {
             "label": "Finishing",
-            "value": "Ribbon \u00b7 leather hatband \u00b7 hat chain"
+            "value": "Ribbon · leather hatband · hat chain"
           }
         },
         "s5": {
@@ -162,7 +228,7 @@
       "settings": {
         "image": "shopify://shop_images/BF61F5CE-8EC9-49EF-B68B-53B2C6B74912.jpg",
         "flip": true,
-        "tag": "Custom \u00b7 By appointment",
+        "tag": "Custom · By appointment",
         "title": "A hat made just for you.",
         "use_page_content": false,
         "text": "<p>Book a consultation at the studio. We take your measurements and choose the material, silhouette and details together.</p>",
@@ -171,51 +237,9 @@
         "cta1_link": "",
         "cta2_label": "",
         "cta2_link": "shopify://collections/all",
-        "note": "Custom hats from $695 \u00b7 Pickup date confirmed at your fitting",
+        "note": "Custom hats from $695 · Pickup date confirmed at your fitting",
         "pad_top": 0,
         "pad_bottom": 120
-      }
-    },
-    "press": {
-      "type": "mil-press",
-      "blocks": {
-        "item_1": {
-          "type": "item",
-          "settings": {
-            "outlet": "Vue Magazine"
-          }
-        },
-        "item_2": {
-          "type": "item",
-          "settings": {
-            "outlet": "Asbury Park Press"
-          }
-        },
-        "item_3": {
-          "type": "item",
-          "settings": {
-            "outlet": "NBC New York"
-          }
-        },
-        "item_4": {
-          "type": "item",
-          "settings": {
-            "outlet": "Hamptons Social Magazine"
-          }
-        }
-      },
-      "block_order": [
-        "item_1",
-        "item_2",
-        "item_3",
-        "item_4"
-      ],
-      "settings": {
-        "layout": "strip",
-        "heading": "As seen in",
-        "button": "Read the press",
-        "pad_top": 0,
-        "pad_bottom": 64
       }
     }
   },
