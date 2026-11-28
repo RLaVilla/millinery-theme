@@ -37,12 +37,30 @@
         "p3"
       ],
       "settings": {
-        "image": "shopify://shop_images/IMG_2154.jpg",
-        "pad_top": 24,
+        "tag": "Keansburg, NJ · By appointment",
+        "title": "Reserve your fitting.",
         "text": "<p>Come to my Keansburg studio for a one-on-one consultation. We take your measurements and choose the material, silhouette and details for a hat made to your head.</p>",
+        "image": "shopify://shop_images/IMG_2154.jpg",
+        "form_title": "Reserve a slot",
+        "interests": "A custom hat\nA ready-to-wear hat\nA gift\nJust browsing / not sure yet",
+        "button": "Reserve my slot",
         "fine_print": "We'll text or call to confirm your time.",
+        "success_title": "Your slot is requested.",
         "success_text": "We'll reach out to confirm your fitting time and send the studio address.",
-        "calendly_url": "https://calendly.com/themillinerybycl/30min"
+        "avail_days": "Tue, Wed, Thu, Fri, Sat",
+        "slot_times": "11:00 AM, 12:30 PM, 2:00 PM, 3:30 PM, 5:00 PM",
+        "lead_days": 2,
+        "weeks_ahead": 8,
+        "blackout": "",
+        "calendly_url": "https://calendly.com/themillinerybycl/30min",
+        "cal_bg": "#f6f1e7",
+        "cal_text": "#1f2a33",
+        "cal_accent": "#7a2e26",
+        "embed": "",
+        "phone": "(732) 757-7567",
+        "sticky_bar": true,
+        "pad_top": 24,
+        "pad_bottom": 120
       }
     },
     "process": {
@@ -53,7 +71,8 @@
           "settings": {
             "title": "Measurements",
             "text": "We take your measurements so the hat is made to your head.",
-            "image": "shopify://shop_images/DE159E0F-2564-4088-9AF7-2AAC5009035C-modified.jpg"
+            "image": "shopify://shop_images/DE159E0F-2564-4088-9AF7-2AAC5009035C-modified.jpg",
+            "link": ""
           }
         },
         "c2": {
@@ -61,7 +80,8 @@
           "settings": {
             "title": "Material",
             "text": "Choose your material and color: fur felt, Milan straw, sisal or raffia.",
-            "image": "shopify://shop_images/A0443053-1584-48A0-9A87-15A8EF3B9DB6-modified.jpg"
+            "image": "shopify://shop_images/A0443053-1584-48A0-9A87-15A8EF3B9DB6-modified.jpg",
+            "link": ""
           }
         },
         "c3": {
@@ -69,7 +89,8 @@
           "settings": {
             "title": "Silhouette & details",
             "text": "Pick the crown, brim, and finishing details like ribbon, a leather hatband, a hat chain or engraving.",
-            "image": "shopify://shop_images/B0FD548B-C426-4E49-B981-C1468AD627E0.jpg"
+            "image": "shopify://shop_images/B0FD548B-C426-4E49-B981-C1468AD627E0.jpg",
+            "link": ""
           }
         }
       },
@@ -80,6 +101,8 @@
       ],
       "settings": {
         "heading": "What happens at your consultation",
+        "layout": "feature",
+        "autoplay": true,
         "kicker": "Up to an hour",
         "pad_top": 0,
         "pad_bottom": 120
@@ -89,8 +112,15 @@
       "type": "mil-proof",
       "settings": {
         "heading": "In the studio",
+        "kicker": "",
+        "video": "shopify://files/videos/millinery-studio-vertical.mp4",
+        "quote": "",
         "credit": "",
-        "cta_label": "Book your fitting"
+        "credit_link": "",
+        "cta_label": "Book your fitting",
+        "cta_link": "",
+        "pad_top": 0,
+        "pad_bottom": 120
       }
     },
     "visit": {
@@ -150,10 +180,16 @@
       "settings": {
         "heading": "The studio",
         "address": "Keansburg, NJ\nThe studio address is sent when your fitting is confirmed.",
-        "hours": "Fittings | By appointment only",
         "map_query": "Keansburg, NJ",
         "show_map": true,
-        "show_directions": false
+        "show_directions": false,
+        "hours": "Fittings | By appointment only",
+        "phone": "(732) 757-7567",
+        "faq_heading": "Good to know",
+        "cta_label": "Request my fitting",
+        "cta_link": "",
+        "pad_top": 0,
+        "pad_bottom": 120
       }
     }
   },
