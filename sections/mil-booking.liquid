@@ -26,7 +26,9 @@
       </ul>
     {%- endif -%}
     <div class="mil-book__media mil-linen">
-      {%- if section.settings.image != blank -%}
+      {%- if section.settings.video != blank -%}
+        {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, preload: 'auto', image_size: '1400x' }}
+      {%- elsif section.settings.image != blank -%}
         {{
           section.settings.image
           | image_url: width: 1400
@@ -178,6 +180,7 @@
   .mil-book__points li { display: flex; gap: 10px; font-size: 17px; }
   .mil-book__points li::before { content: '\2715'; color: var(--mil-accent); font-size: 12px; transform: translateY(4px); }
   .mil-book__media { aspect-ratio: 5 / 4; overflow: hidden; }
+  .mil-book__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .mil-book__media img,
   .mil-book__ph { width: 100%; height: 100%; object-fit: cover; display: block; }
   .mil-book__media img { mix-blend-mode: normal; }
@@ -489,6 +492,7 @@
     { "type": "text", "id": "title", "label": "Headline", "default": "Reserve your fitting." },
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Come into the shop, try on shapes and felts, and get measured for a hat made to your head.</p>" },
     { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "video", "id": "video", "label": "Video (replaces the image)", "info": "Plays silently on loop. Upload in Content → Files." },
     { "type": "header", "content": "Form" },
     { "type": "text", "id": "form_title", "label": "Form title", "default": "Reserve a slot" },
     { "type": "textarea", "id": "interests", "label": "\"Interested in\" options", "info": "One per line.", "default": "A custom hat\nA ready-to-wear hat\nA gift\nJust browsing / not sure yet" },
