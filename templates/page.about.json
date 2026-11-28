@@ -73,10 +73,15 @@
         "pad_top": 0,
         "pad_bottom": 144
       }
+    },
+    "film": {
+      "type": "mil-film",
+      "settings": {}
     }
   },
   "order": [
     "story",
+    "film",
     "process"
   ]
 }

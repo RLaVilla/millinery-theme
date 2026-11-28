@@ -1,0 +1,47 @@
+{% comment %}
+  The Millinery — full-width film clip. Plays silently on loop, keeps the
+  video's own shape (no cropping), optional caption underneath.
+{% endcomment %}
+{%- if section.settings.video != blank or request.design_mode -%}
+  <div class="mil-film mil-section mil-wrap">
+    <div class="mil-film__frame">
+      {%- if section.settings.video != blank -%}
+        {{
+          section.settings.video
+          | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, preload: 'metadata', image_size: '1600x'
+        }}
+      {%- else -%}
+        <p class="mil-meta mil-film__empty">Pick a video for this section in the sidebar.</p>
+      {%- endif -%}
+    </div>
+    {%- if section.settings.caption != blank -%}
+      <p class="mil-film__caption mil-meta">{{ section.settings.caption }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+<style>
+  #shopify-section-{{ section.id }} { --mil-pt: calc({{ section.settings.pad_top }}px * var(--mil-space, 1)); --mil-pb: calc({{ section.settings.pad_bottom }}px * var(--mil-space, 1)); }
+  .mil-film { padding-block: var(--mil-pt) var(--mil-pb); }
+  .mil-film__frame { max-width: {{ section.settings.max_width }}px; margin-inline: auto; background: #111; line-height: 0; }
+  .mil-film__frame video { display: block; width: 100%; height: auto; }
+  .mil-film__empty { padding: 80px 20px; text-align: center; color: #aaa; line-height: 1.4; }
+  .mil-film__caption { max-width: {{ section.settings.max_width }}px; margin: 12px auto 0; color: var(--mil-faint); text-align: center; }
+  @media (max-width: 899px) {
+    .mil-film__frame { margin-inline: calc(var(--mil-gutter) * -1); }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Millinery film clip",
+  "settings": [
+    { "type": "video", "id": "video", "label": "Video", "info": "Upload in Content → Files first. Plays silently on loop." },
+    { "type": "text", "id": "caption", "label": "Caption" },
+    { "type": "range", "id": "max_width", "label": "Max width", "min": 600, "max": 1800, "step": 50, "unit": "px", "default": 1300 },
+    { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 0 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom spacing", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 96 }
+  ],
+  "presets": [{ "name": "Millinery film clip" }]
+}
+{% endschema %}
