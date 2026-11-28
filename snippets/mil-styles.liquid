@@ -209,4 +209,18 @@
   .mil-rg__btn:hover { background: var(--rg-rust); border-color: var(--rg-rust); color: var(--rg-ink); }
   .mil-rg__btn--ghost { background: transparent; color: var(--rg-ink); border-color: var(--rg-ink); }
   .mil-rg__btn--ghost:hover { background: var(--rg-ink); color: #151515; border-color: var(--rg-ink); }
+
+  /* Typewriter headings (matches buttons). Step/card titles stay serif. */
+  body .mil-heading,
+  body .mil-book__title, body .mil-cause__title, body .mil-ct__title, body .mil-fg__title,
+  body .mil-fit__title, body .mil-pdp__title, body .mil-fc__title, body .mil-footer__cta-title,
+  body .mil-cart__empty-title, body .mil-fg__cta-title {
+    font-family: var(--mil-mono); font-style: normal; font-weight: 400;
+    text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.15;
+  }
+  body .mil-heading { font-size: clamp(20px, 2.2vw, 28px); }
+  body .mil-book__title, body .mil-cause__title, body .mil-ct__title, body .mil-fg__title,
+  body .mil-fit__title, body .mil-pdp__title { font-size: clamp(26px, 3.2vw, 44px); }
+  body .mil-fc__title, body .mil-footer__cta-title { font-size: clamp(22px, 2.6vw, 36px); }
+  body .mil-cart__empty-title, body .mil-fg__cta-title { font-size: 20px; }
 </style>
