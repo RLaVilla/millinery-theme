@@ -1,0 +1,137 @@
+{% comment %}
+  The Millinery — press. "Cards" layout for the Press page (one card per
+  feature, article, TV segment or pop-up). "Strip" layout for the homepage:
+  a single "As seen in" line of outlet names linking to the Press page.
+{% endcomment %}
+{%- liquid
+  assign layout = section.settings.layout
+  assign page_link = section.settings.page_link | default: '/pages/press'
+-%}
+
+{%- if layout == 'strip' -%}
+  <div class="mil-press-strip mil-wrap">
+    <div class="mil-press-strip__inner">
+      {%- if section.settings.heading != blank -%}
+        <span class="mil-press-strip__label mil-meta">{{ section.settings.heading }}</span>
+      {%- endif -%}
+      <ul class="mil-press-strip__list">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.outlet != blank -%}
+            <li {{ block.shopify_attributes }}>{{ block.settings.outlet }}</li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+      {%- if section.settings.button != blank -%}
+        <a class="mil-link mil-press-strip__more" href="{{ page_link }}">{{ section.settings.button }} &rarr;</a>
+      {%- endif -%}
+    </div>
+  </div>
+{%- else -%}
+  <div class="mil-press mil-section mil-wrap">
+    {%- if section.settings.heading != blank -%}
+      <h1 class="mil-heading">
+        {{- section.settings.heading -}}
+        {%- if section.settings.kicker != blank -%}<small>{{ section.settings.kicker }}</small>{%- endif -%}
+      </h1>
+    {%- endif -%}
+    <div class="mil-press__grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign link_attrs = ''
+          if b.link != blank
+            assign link_attrs = 'target="_blank" rel="noopener"'
+          endif
+        -%}
+        <article class="mil-press__card" {{ block.shopify_attributes }}>
+          {%- if b.link != blank -%}<a class="mil-press__media-link" href="{{ b.link }}" {{ link_attrs }} tabindex="-1" aria-hidden="true">{%- endif -%}
+          <div class="mil-press__media{% if b.image == blank %} mil-press__media--type mil-linen{% endif %}">
+            {%- if b.image != blank -%}
+              {{ b.image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 900px) 33vw, 100vw', alt: b.outlet }}
+            {%- else -%}
+              <span class="mil-press__type-outlet">{{ b.outlet }}</span>
+            {%- endif -%}
+          </div>
+          {%- if b.link != blank -%}</a>{%- endif -%}
+          <div class="mil-press__body">
+            {%- if b.kind != blank -%}<p class="mil-press__kind mil-meta">{{ b.kind }}</p>{%- endif -%}
+            {%- if b.outlet != blank -%}<p class="mil-press__outlet">{{ b.outlet }}</p>{%- endif -%}
+            {%- if b.title != blank -%}<h2 class="mil-press__title">{{ b.title }}</h2>{%- endif -%}
+            {%- if b.byline != blank -%}<p class="mil-press__byline mil-meta">{{ b.byline }}</p>{%- endif -%}
+            {%- if b.link != blank -%}
+              <a class="mil-link mil-press__read" href="{{ b.link }}" {{ link_attrs }}>{{ b.link_label | default: 'Read' }} &rarr;</a>
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+<style>
+  #shopify-section-{{ section.id }} { --mil-pt: calc({{ section.settings.pad_top }}px * var(--mil-space, 1)); --mil-pb: calc({{ section.settings.pad_bottom }}px * var(--mil-space, 1)); }
+  .mil-press, .mil-press-strip { padding-block: var(--mil-pt) var(--mil-pb); }
+
+  .mil-press__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px) clamp(20px, 3vw, 40px); }
+  .mil-press__card { display: flex; flex-direction: column; }
+  .mil-press__media-link { display: block; color: inherit; text-decoration: none; }
+  .mil-press__media { aspect-ratio: 4 / 5; overflow: hidden; border: 3px double var(--mil-ink); }
+  .mil-press__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+  .mil-press__card:hover .mil-press__media img { transform: scale(1.03); }
+  .mil-press__media--type { display: grid; place-items: center; padding: 24px; text-align: center; }
+  .mil-press__type-outlet { font: italic 500 clamp(30px, 3.2vw, 44px) / 1.1 var(--mil-serif); max-width: 10ch; }
+  .mil-press__body { padding-top: 18px; }
+  .mil-press__kind { margin: 0 0 6px; color: var(--mil-accent); }
+  .mil-press__outlet { margin: 0 0 8px; font: 400 13px / 1.3 var(--mil-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .mil-press__title { margin: 0 0 10px; font: 500 clamp(22px, 2vw, 28px) / 1.2 var(--mil-serif); }
+  .mil-press__byline { margin: 0 0 14px; color: var(--mil-faint); }
+  .mil-press__read { display: inline-block; }
+
+  .mil-press-strip__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; padding-block: 22px; border-block: 1px solid var(--mil-rule); text-align: center; }
+  .mil-press-strip__label { color: var(--mil-faint); }
+  .mil-press-strip__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0; margin: 0; padding: 0; list-style: none; }
+  .mil-press-strip__list li { font: italic 500 clamp(20px, 2vw, 26px) / 1.2 var(--mil-serif); }
+  .mil-press-strip__list li + li::before { content: '·'; margin-inline: 0.6em; color: var(--mil-faint); font-style: normal; }
+
+  @media (max-width: 899px) {
+    .mil-press__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 559px) {
+    .mil-press__grid { grid-template-columns: 1fr; }
+    .mil-press-strip__inner { flex-direction: column; gap: 10px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Millinery press",
+  "settings": [
+    { "type": "select", "id": "layout", "label": "Layout", "options": [
+      { "value": "cards", "label": "Cards (Press page)" },
+      { "value": "strip", "label": "Strip (\"As seen in\" line)" }
+    ], "default": "cards" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Press" },
+    { "type": "text", "id": "kicker", "label": "Small note beside heading", "info": "Cards layout only." },
+    { "type": "text", "id": "button", "label": "Link text", "info": "Strip layout only.", "default": "Read the press" },
+    { "type": "url", "id": "page_link", "label": "Link", "info": "Strip layout only. Empty = /pages/press." },
+    { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 48 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom spacing", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 120 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Press item",
+      "settings": [
+        { "type": "text", "id": "outlet", "label": "Outlet", "info": "e.g. Vue Magazine. Also shown in the homepage strip." },
+        { "type": "text", "id": "kind", "label": "Type", "info": "e.g. Magazine feature, TV segment, Pop-up" },
+        { "type": "text", "id": "title", "label": "Headline" },
+        { "type": "text", "id": "byline", "label": "Byline / date" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Cover, clipping or photo. Empty = outlet name card." },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "text", "id": "link_label", "label": "Link text", "default": "Read" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Millinery press" }]
+}
+{% endschema %}

@@ -102,7 +102,7 @@
         "image": "shopify://shop_images/Chopper_Corner.jpg",
         "focus": "center",
         "shade": 40,
-        "kicker": "Handmade · New",
+        "kicker": "Handmade \u00b7 New",
         "title": "Handmade Vintage Leather Belts",
         "text": "<p>Made by Carly and Joe, and personalized with engraving.</p>",
         "btn1_label": "Shop the belts",
@@ -120,7 +120,7 @@
           "type": "spec",
           "settings": {
             "label": "Material",
-            "value": "Fur felt · Milan straw · sisal · raffia"
+            "value": "Fur felt \u00b7 Milan straw \u00b7 sisal \u00b7 raffia"
           }
         },
         "s2": {
@@ -141,7 +141,7 @@
           "type": "spec",
           "settings": {
             "label": "Finishing",
-            "value": "Ribbon · leather hatband · hat chain"
+            "value": "Ribbon \u00b7 leather hatband \u00b7 hat chain"
           }
         },
         "s5": {
@@ -162,7 +162,7 @@
       "settings": {
         "image": "shopify://shop_images/BF61F5CE-8EC9-49EF-B68B-53B2C6B74912.jpg",
         "flip": true,
-        "tag": "Custom · By appointment",
+        "tag": "Custom \u00b7 By appointment",
         "title": "A hat made just for you.",
         "use_page_content": false,
         "text": "<p>Book a consultation at the studio. We take your measurements and choose the material, silhouette and details together.</p>",
@@ -171,15 +171,58 @@
         "cta1_link": "",
         "cta2_label": "",
         "cta2_link": "shopify://collections/all",
-        "note": "Custom hats from $695 · Pickup date confirmed at your fitting",
+        "note": "Custom hats from $695 \u00b7 Pickup date confirmed at your fitting",
         "pad_top": 0,
         "pad_bottom": 120
+      }
+    },
+    "press": {
+      "type": "mil-press",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "outlet": "Vue Magazine"
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "outlet": "Asbury Park Press"
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "outlet": "NBC New York"
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "outlet": "Hamptons Social Magazine"
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "settings": {
+        "layout": "strip",
+        "heading": "As seen in",
+        "button": "Read the press",
+        "pad_top": 0,
+        "pad_bottom": 64
       }
     }
   },
   "order": [
     "hero",
     "process",
+    "press",
     "current",
     "chopper",
     "fitting"
