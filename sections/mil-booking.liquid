@@ -3,7 +3,7 @@
   Headline, three quick reassurances, photo, and a request form that emails
   the shop (Shopify contact form). Optional: paste a booking embed (Calendly,
   Square, Acuity…) to replace the form. Adds a sticky Book / Call bar on mobile
-  and fires a "fitting_request" event (+ Meta "Schedule" if fbq is on the page).
+  and fires a "fitting_request" event (a Shopify custom pixel sends it to Meta as "Schedule").
 {% endcomment %}
 {%- liquid
   assign phone_digits = section.settings.phone | remove: ' ' | remove: '.' | remove: '-' | remove: '(' | remove: ')'
@@ -461,7 +461,6 @@
         if (ev === 'calendly.event_scheduled' && !fired) {
           fired = true;
           try { window.Shopify?.analytics?.publish?.('fitting_request', { page: location.pathname, via: 'calendly' }); } catch {}
-          if (typeof window.fbq === 'function') window.fbq('track', 'Schedule');
           root.querySelector('[data-mil-cal-done]')?.removeAttribute('hidden');
         }
       });
@@ -470,7 +469,6 @@
     // Conversion: fire once when the thank-you state shows
     if (root.querySelector('[data-mil-booked]')) {
       try { window.Shopify?.analytics?.publish?.('fitting_request', { page: location.pathname }); } catch {}
-      if (typeof window.fbq === 'function') window.fbq('track', 'Schedule');
       root.scrollIntoView({ block: 'start' });
     }
 
