@@ -167,7 +167,13 @@
         {%- for block in section.blocks -%}
           <details class="mil-faq" {{ block.shopify_attributes }} {% if block.settings.is_size_guide %}id="SizeGuide-{{ section.id }}" data-mil-guide{% endif %}>
             <summary>{{ block.settings.title }}</summary>
-            <div class="mil-faq__a rte">{{ block.settings.content }}</div>
+            <div class="mil-faq__a rte">
+              {%- if block.settings.is_size_guide and is_sized_good and section.settings.size_guide_sized != blank -%}
+                {{ section.settings.size_guide_sized }}
+              {%- else -%}
+                {{ block.settings.content }}
+              {%- endif -%}
+            </div>
           </details>
         {%- endfor -%}
       </div>
@@ -363,6 +369,7 @@
     { "type": "text", "id": "size_label", "label": "Field label", "default": "Your size" },
     { "type": "text", "id": "size_placeholder", "label": "Placeholder", "default": "e.g. 34" },
     { "type": "text", "id": "size_help", "label": "Help text", "default": "Belts are sized to order." },
+    { "type": "richtext", "id": "size_guide_sized", "label": "Sizing text for these products", "default": "<p>Measure a belt you already wear from the fold at the buckle to the hole you use most, and enter that length in inches. No belt handy? Take your pant waist size and add 2 inches.</p>", "info": "Replaces the size guide accordion text on products in this collection, since the fit guide is for hats." },
     { "type": "header", "content": "Custom nudge" },
     { "type": "text", "id": "custom_tag", "label": "Tag", "default": "Made to measure" },
     { "type": "text", "id": "custom_title", "label": "Title", "default": "Want it made for your head?" },
