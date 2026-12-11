@@ -103,7 +103,13 @@
           assign size_handles = ',' | append: size_handles | append: ','
           assign size_key = ',' | append: section.settings.size_collection | append: ','
         -%}
-        {%- if section.settings.size_collection != blank and size_handles contains size_key -%}
+        {%- liquid
+          assign is_sized_good = false
+          if section.settings.size_collection != blank and size_handles contains size_key
+            assign is_sized_good = true
+          endif
+        -%}
+        {%- if is_sized_good -%}
           <label class="mil-pdp__sizebox">
             <span class="mil-meta">{{ section.settings.size_label }}</span>
             <input
@@ -138,7 +144,8 @@
         </div>
       {%- endform -%}
 
-      {%- if section.settings.custom_title != blank -%}
+      {%- comment -%} Hat-only: skip on sized leather goods (belts etc.) {%- endcomment -%}
+      {%- if section.settings.custom_title != blank and is_sized_good == false -%}
         <div class="mil-pdp__custom">
           <span class="mil-tag">{{ section.settings.custom_tag }}</span>
           <p class="mil-pdp__custom-title">{{ section.settings.custom_title }}</p>
