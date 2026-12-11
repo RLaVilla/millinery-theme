@@ -2,15 +2,13 @@
   Chopper Corner — story / spec block. Photo beside a big headline, short copy
   and a stamped spec list (blocks). Image side switchable.
 {% endcomment %}
-<div class="mil-rgs mil-rg{% if section.settings.flip %} is-flipped{% endif %}">
+<div class="mil-rgs mil-rg{% if section.settings.flip %} is-flipped{% endif %}{% if section.settings.image == blank %} is-text-only{% endif %}">
   <div class="mil-wrap mil-rgs__inner">
-    <div class="mil-rgs__media">
-      {%- if section.settings.image != blank -%}
+    {%- if section.settings.image != blank -%}
+      <div class="mil-rgs__media">
         {{ section.settings.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 900px) 50vw, 100vw', loading: 'lazy', alt: section.settings.heading }}
-      {%- else -%}
-        {{ 'lifestyle-2' | placeholder_svg_tag: 'mil-rgs__ph' }}
-      {%- endif -%}
-    </div>
+      </div>
+    {%- endif -%}
     <div class="mil-rgs__copy">
       {%- if section.settings.kicker != blank -%}<span class="mil-rg__kicker">{{ section.settings.kicker }}</span>{%- endif -%}
       <h2 class="mil-rgs__title mil-rg__display">{{ section.settings.heading }}</h2>
@@ -42,6 +40,7 @@
     padding-block: var(--mil-pt) var(--mil-pb);
   }
   .mil-rgs.is-flipped .mil-rgs__media { order: 2; }
+  .mil-rgs.is-text-only .mil-rgs__inner { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
   .mil-rgs__media { aspect-ratio: 4 / 5; overflow: hidden; outline: 1px solid var(--rg-line); outline-offset: -1px; background: var(--rg-steel); }
   .mil-rgs__media img,
   .mil-rgs__ph { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(0.3) contrast(1.08) sepia(0.12); }
