@@ -59,12 +59,34 @@
         <p class="mil-meta mil-pdp__vendor">{{ product.vendor }}</p>
       {%- endif -%}
       <h1 class="mil-pdp__title">{{ product.title }}</h1>
-      <p class="mil-pdp__price mil-meta" data-mil-price>
-        {%- if current.compare_at_price > current.price -%}
-          <s>{{ current.compare_at_price | money }}</s>
+      {%- liquid
+        assign gc_pct = 0
+        if product.gift_card? and section.settings.gc_promo_on and section.settings.gc_promo_pct > 0
+          assign today_num = 'now' | date: '%Y%m%d' | plus: 0
+          assign end_num = section.settings.gc_promo_end | remove: '-' | plus: 0
+          if end_num == 0 or today_num <= end_num
+            assign gc_pct = section.settings.gc_promo_pct
+          endif
+        endif
+      -%}
+      <p class="mil-pdp__price mil-meta" data-mil-price{% if gc_pct > 0 %} data-mil-gc-pct="{{ gc_pct }}"{% endif %}>
+        {%- if gc_pct > 0 -%}
+          {%- assign gc_off = current.price | times: gc_pct | divided_by: 100 -%}
+          <s>{{ current.price | money }}</s><span>{{ current.price | minus: gc_off | money }}</span>
+        {%- else -%}
+          {%- if current.compare_at_price > current.price -%}
+            <s>{{ current.compare_at_price | money }}</s>
+          {%- endif -%}
+          <span>{{ current.price | money }}</span>
         {%- endif -%}
-        <span>{{ current.price | money }}</span>
       </p>
+      {%- if gc_pct > 0 -%}
+        <div class="mil-pdp__gc">
+          <span class="mil-tag">{{ section.settings.gc_promo_tag }}</span>
+          <p class="mil-pdp__gc-title">{{ gc_pct }}% off every gift card</p>
+          <p class="mil-pdp__gc-text">{{ section.settings.gc_promo_text }}</p>
+        </div>
+      {%- endif -%}
 
       {%- form 'product', product, id: form_id, class: 'mil-pdp__form' -%}
         <input type="hidden" name="id" value="{{ current.id }}" data-mil-variant-id>
@@ -145,7 +167,7 @@
       {%- endform -%}
 
       {%- comment -%} Hat-only: skip on sized leather goods (belts etc.) {%- endcomment -%}
-      {%- if section.settings.custom_title != blank and is_sized_good == false -%}
+      {%- if section.settings.custom_title != blank and is_sized_good == false and product.gift_card? == false -%}
         <div class="mil-pdp__custom">
           <span class="mil-tag">{{ section.settings.custom_tag }}</span>
           <p class="mil-pdp__custom-title">{{ section.settings.custom_title }}</p>
@@ -244,6 +266,10 @@
   .mil-pdp__add[disabled] { opacity: 0.45; cursor: not-allowed; }
   .mil-pdp__buy .shopify-payment-button__button { min-height: 52px; }
 
+  .mil-pdp__gc { margin: -8px 0 26px; padding: 16px 20px; border: 3px double var(--mil-accent); }
+  .mil-pdp__gc .mil-tag { color: var(--mil-accent); }
+  .mil-pdp__gc-title { margin: 10px 0 4px; font: 500 24px / 1.2 var(--mil-serif); }
+  .mil-pdp__gc-text { margin: 0; color: var(--mil-faint); font-size: 16px; }
   .mil-pdp__custom { margin: 28px 0; padding: 18px 20px; border: 3px double var(--mil-ink); }
   .mil-pdp__custom .mil-tag { color: var(--mil-accent); }
   .mil-pdp__custom-title { margin: 12px 0 4px; font: 500 22px / 1.2 var(--mil-serif); }
@@ -320,8 +346,10 @@
       idInput.value = v.id;
       add.disabled = !v.available;
       add.textContent = v.available ? 'Add to bag' : 'Sold out';
-      price.innerHTML =
-        (v.compare_at_price > v.price ? `<s>${money(v.compare_at_price)}</s>` : '') + `<span>${money(v.price)}</span>`;
+      const gcPct = +price.dataset.milGcPct || 0;
+      price.innerHTML = gcPct
+        ? `<s>${money(v.price)}</s><span>${money(v.price - Math.floor((v.price * gcPct) / 100))}</span>`
+        : (v.compare_at_price > v.price ? `<s>${money(v.compare_at_price)}</s>` : '') + `<span>${money(v.price)}</span>`;
       const url = new URL(location.href);
       url.searchParams.set('variant', v.id);
       history.replaceState(null, '', url);
@@ -370,6 +398,12 @@
     { "type": "text", "id": "size_placeholder", "label": "Placeholder", "default": "e.g. 34" },
     { "type": "text", "id": "size_help", "label": "Help text", "default": "Belts are sized to order." },
     { "type": "richtext", "id": "size_guide_sized", "label": "Sizing text for these products", "default": "<p>Measure a belt you already wear from the fold at the buckle to the hole you use most, and enter that length in inches. No belt handy? Take your pant waist size and add 2 inches.</p>", "info": "Replaces the size guide accordion text on products in this collection, since the fit guide is for hats." },
+    { "type": "header", "content": "Gift card promo" },
+    { "type": "checkbox", "id": "gc_promo_on", "label": "Show gift card discount", "default": true, "info": "Only shows on gift card products. Display only: the discount itself is the automatic discount in Shopify admin." },
+    { "type": "number", "id": "gc_promo_pct", "label": "Percent off", "default": 10 },
+    { "type": "text", "id": "gc_promo_end", "label": "Last day (YYYY-MM-DD)", "default": "2027-01-02", "info": "Hides automatically after this date. Leave empty to show until turned off." },
+    { "type": "text", "id": "gc_promo_tag", "label": "Tag", "default": "The Gift of Giving" },
+    { "type": "text", "id": "gc_promo_text", "label": "Text", "default": "Applied automatically at checkout. Give them a private fitting and a hat made just for them. Ends January 2." },
     { "type": "header", "content": "Custom nudge" },
     { "type": "text", "id": "custom_tag", "label": "Tag", "default": "Made to measure" },
     { "type": "text", "id": "custom_title", "label": "Title", "default": "Want it made for your head?" },
