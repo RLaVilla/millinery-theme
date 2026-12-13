@@ -59,6 +59,7 @@
         data-mil-calendly
         data-base="{{ cal_base | escape }}"
         data-colors="{{ cal_colors | escape }}"
+        {%- if section.settings.offer_q != blank and section.settings.offer_text != blank %} data-offer-q="a{{ section.settings.offer_q | strip }}" data-offer="{{ section.settings.offer_text | escape }}"{% endif %}
       >
         <noscript><a class="mil-btn" href="{{ cal_base }}" target="_blank" rel="noopener">Choose a time</a></noscript>
       </div>
@@ -451,6 +452,7 @@
       const params = new URLSearchParams(calWrap.dataset.colors);
       keep.forEach((k) => { if (q.get(k)) params.set(k, q.get(k)); });
       if (!q.get('utm_source') && q.get('fbclid')) params.set('utm_source', 'facebook');
+      if (calWrap.dataset.offerQ) params.set(calWrap.dataset.offerQ, calWrap.dataset.offer);
       const url = `${calWrap.dataset.base}?${params.toString()}`;
       const iframe = document.createElement('iframe');
       iframe.src = `${url}${url.includes('?') ? '&' : '?'}embed_domain=${location.hostname}&embed_type=Inline`;
@@ -522,6 +524,7 @@
     { "type": "header", "content": "Offer" },
     { "type": "text", "id": "offer_text", "label": "Offer headline", "default": "First fitting: 10% off your custom hat", "info": "Shown above the booking calendar. Leave blank to turn off." },
     { "type": "text", "id": "offer_note", "label": "Offer note", "default": "Book your fitting below. The 10% is applied at your fitting." },
+    { "type": "text", "id": "offer_q", "label": "Calendly question number for the offer", "info": "Optional. Add a question in Calendly (e.g. \"Offer\") and enter its number here (1 = first custom question). The offer headline is filled in so it shows on every booking." },
     { "type": "text", "id": "phone", "label": "Phone (call & text)", "default": "(732) 757-7567" },
     { "type": "checkbox", "id": "sticky_bar", "label": "Sticky Book / Call bar on mobile", "default": true },
     { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 24 },
