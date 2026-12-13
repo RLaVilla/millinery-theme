@@ -41,6 +41,12 @@
   </div>
 
   <div class="mil-book__card" id="book-form">
+    {%- if section.settings.offer_text != blank -%}
+      <div class="mil-book__offer">
+        <p class="mil-book__offer-title mil-stamp">{{ section.settings.offer_text }}</p>
+        {%- if section.settings.offer_note != blank -%}<p class="mil-book__offer-note mil-meta">{{ section.settings.offer_note }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
     {%- if section.settings.calendly_url != blank -%}
       {%- liquid
         assign cal_base = section.settings.calendly_url | split: '?' | first
@@ -56,7 +62,7 @@
       >
         <noscript><a class="mil-btn" href="{{ cal_base }}" target="_blank" rel="noopener">Choose a time</a></noscript>
       </div>
-      <p class="mil-book__fine mil-meta mil-book__cal-done" data-mil-cal-done hidden>Booked. Check your email for the confirmation.</p>
+      <p class="mil-book__fine mil-meta mil-book__cal-done" data-mil-cal-done hidden>Booked. Check your email for the confirmation. Your 10% off is applied at the fitting.</p>
     {%- elsif section.settings.embed != blank -%}
       <p class="mil-book__card-title mil-stamp">{{ section.settings.form_title }}</p>
       <div class="mil-book__embed">{{ section.settings.embed }}</div>
@@ -195,6 +201,9 @@
     scroll-margin-top: 80px;
   }
   .mil-book__card-title { margin: 0 0 18px; font-size: 13px; text-align: center; }
+  .mil-book__offer { margin: 0 0 18px; padding: 12px 14px; border: 1px dashed var(--mil-accent); text-align: center; }
+  .mil-book__offer-title { margin: 0; font-size: 13px; color: var(--mil-accent); }
+  .mil-book__offer-note { margin: 6px 0 0; color: var(--mil-faint); }
   .mil-book__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 14px; }
   .mil-field { display: flex; flex-direction: column; gap: 6px; }
   .mil-field--full { grid-column: 1 / -1; }
@@ -510,6 +519,9 @@
     { "type": "color", "id": "cal_text", "label": "Calendly text", "default": "#1F2A33" },
     { "type": "color", "id": "cal_accent", "label": "Calendly accent", "default": "#7A2E26" },
     { "type": "html", "id": "embed", "label": "Booking embed (optional)", "info": "Paste a Calendly / Square / Acuity embed to replace the form." },
+    { "type": "header", "content": "Offer" },
+    { "type": "text", "id": "offer_text", "label": "Offer headline", "default": "First fitting: 10% off your custom hat", "info": "Shown above the booking calendar. Leave blank to turn off." },
+    { "type": "text", "id": "offer_note", "label": "Offer note", "default": "Book your fitting below. The 10% is applied at your fitting." },
     { "type": "text", "id": "phone", "label": "Phone (call & text)", "default": "(732) 757-7567" },
     { "type": "checkbox", "id": "sticky_bar", "label": "Sticky Book / Call bar on mobile", "default": true },
     { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 24 },
