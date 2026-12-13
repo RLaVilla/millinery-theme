@@ -42,7 +42,7 @@
 
   <div class="mil-book__card" id="book-form">
     {%- if section.settings.offer_text != blank -%}
-      <div class="mil-book__offer">
+      <div class="mil-book__offer" data-mil-offer data-end="{{ section.settings.offer_end | strip | escape }}">
         <p class="mil-book__offer-title mil-stamp">{{ section.settings.offer_text }}</p>
         {%- if section.settings.offer_note != blank -%}<p class="mil-book__offer-note mil-meta">{{ section.settings.offer_note }}</p>{%- endif -%}
       </div>
@@ -63,7 +63,7 @@
       >
         <noscript><a class="mil-btn" href="{{ cal_base }}" target="_blank" rel="noopener">Choose a time</a></noscript>
       </div>
-      <p class="mil-book__fine mil-meta mil-book__cal-done" data-mil-cal-done hidden>Booked. Check your email for the confirmation. Your 10% off is applied at the fitting.</p>
+      <p class="mil-book__fine mil-meta mil-book__cal-done" data-mil-cal-done hidden>Booked. Check your email for the confirmation.<span data-mil-offer-done> Your 10% off is applied at the fitting.</span></p>
     {%- elsif section.settings.embed != blank -%}
       <p class="mil-book__card-title mil-stamp">{{ section.settings.form_title }}</p>
       <div class="mil-book__embed">{{ section.settings.embed }}</div>
@@ -444,6 +444,15 @@
       }
     }
 
+    // Offer: hide everything about it after the end date (end of that day, local time)
+    const offerBox = root.querySelector('[data-mil-offer]');
+    const end = offerBox?.dataset.end;
+    if (!offerBox || (end && Date.now() > new Date(`${end}T23:59:59`).getTime())) {
+      window.__milOfferOver = true;
+      offerBox?.remove();
+      root.querySelector('[data-mil-offer-done]')?.remove();
+    }
+
     // Calendly: inline embed, UTMs passed through, conversion on a completed booking
     const calWrap = root.querySelector('[data-mil-calendly]');
     if (calWrap) {
@@ -452,7 +461,7 @@
       const params = new URLSearchParams(calWrap.dataset.colors);
       keep.forEach((k) => { if (q.get(k)) params.set(k, q.get(k)); });
       if (!q.get('utm_source') && q.get('fbclid')) params.set('utm_source', 'facebook');
-      if (calWrap.dataset.offerQ) params.set(calWrap.dataset.offerQ, calWrap.dataset.offer);
+      if (calWrap.dataset.offerQ && !window.__milOfferOver) params.set(calWrap.dataset.offerQ, calWrap.dataset.offer);
       const url = `${calWrap.dataset.base}?${params.toString()}`;
       const iframe = document.createElement('iframe');
       iframe.src = `${url}${url.includes('?') ? '&' : '?'}embed_domain=${location.hostname}&embed_type=Inline`;
@@ -522,8 +531,9 @@
     { "type": "color", "id": "cal_accent", "label": "Calendly accent", "default": "#7A2E26" },
     { "type": "html", "id": "embed", "label": "Booking embed (optional)", "info": "Paste a Calendly / Square / Acuity embed to replace the form." },
     { "type": "header", "content": "Offer" },
-    { "type": "text", "id": "offer_text", "label": "Offer headline", "default": "First fitting: 10% off your custom hat", "info": "Shown above the booking calendar. Leave blank to turn off." },
-    { "type": "text", "id": "offer_note", "label": "Offer note", "default": "Book your fitting below. The 10% is applied at your fitting." },
+    { "type": "text", "id": "offer_text", "label": "Offer headline", "default": "Book by Jan 2: 10% off your custom hat", "info": "Shown above the booking calendar. Leave blank to turn off." },
+    { "type": "text", "id": "offer_note", "label": "Offer note", "default": "Any fitting booked on our site through January 2 gets 10% off, applied at your fitting." },
+    { "type": "text", "id": "offer_end", "label": "Offer end date", "default": "2027-01-02", "info": "YYYY-MM-DD. The offer hides automatically after this day." },
     { "type": "text", "id": "offer_q", "label": "Calendly question number for the offer", "info": "Optional. Add a question in Calendly (e.g. \"Offer\") and enter its number here (1 = first custom question). The offer headline is filled in so it shows on every booking." },
     { "type": "text", "id": "phone", "label": "Phone (call & text)", "default": "(732) 757-7567" },
     { "type": "checkbox", "id": "sticky_bar", "label": "Sticky Book / Call bar on mobile", "default": true },
