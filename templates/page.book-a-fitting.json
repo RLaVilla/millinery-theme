@@ -34,7 +34,7 @@
           "type": "step",
           "settings": {
             "title": "Pick a day and time",
-            "text": "Choose any open slot in the calendar. Booking takes a minute, and you don't pay anything to book."
+            "text": "Choose any open slot in the calendar, then add a note about what you're looking for: an occasion, a style you love, anything I should know."
           }
         },
         "s2": {
@@ -48,7 +48,7 @@
           "type": "step",
           "settings": {
             "title": "Come to the studio",
-            "text": "We meet in person, one on one. We take your measurements, try on shapes and choose your materials together. There's no obligation to order."
+            "text": "We meet in person, one on one. We take your measurements, try on shapes and choose your materials together."
           }
         }
       },
@@ -88,7 +88,7 @@
         "pad_bottom": 120,
         "steps_heading": "How booking works",
         "steps_note": "Need to change your time? Use the link in your confirmation email, or call or text (657) 767-2894.",
-        "format_note": "In person at my studio in Keansburg, NJ. Not a video call."
+        "format_note": "In person at my studio in Keansburg, NJ."
       }
     },
     "process": {
@@ -196,20 +196,6 @@
             "answer": "<p>The material and color, crown shape, brim width and shape, and finishing details like ribbon, a leather hatband or a hat chain. Custom hats can also be personalized with engraving.</p>"
           }
         },
-        "q0": {
-          "type": "faq",
-          "settings": {
-            "question": "Is the fitting in person or a video call?",
-            "answer": "<p>In person. Every fitting happens one on one at my studio in Keansburg, NJ, so I can measure you and you can try on shapes and materials. It isn't a video call.</p>"
-          }
-        },
-        "q7": {
-          "type": "faq",
-          "settings": {
-            "question": "What should I bring?",
-            "answer": "<p>Just yourself. If you have an occasion in mind, bring a photo of the outfit or a hat you love, and wear your hair the way you usually would.</p>"
-          }
-        },
         "q8": {
           "type": "faq",
           "settings": {
@@ -219,14 +205,12 @@
         }
       },
       "block_order": [
-        "q0",
         "q1",
         "q2",
         "q3",
         "q4",
         "q5",
         "q6",
-        "q7",
         "q8"
       ],
       "settings": {
