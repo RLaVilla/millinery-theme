@@ -18,12 +18,35 @@
     {%- if section.settings.text != blank -%}
       <div class="mil-book__text">{{ section.settings.text }}</div>
     {%- endif -%}
-    {%- if section.blocks.size > 0 -%}
+    {%- assign points = section.blocks | where: 'type', 'point' -%}
+    {%- if points.size > 0 -%}
       <ul class="mil-book__points" role="list">
-        {%- for block in section.blocks -%}
+        {%- for block in points -%}
           <li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>
         {%- endfor -%}
       </ul>
+    {%- endif -%}
+    {%- assign steps = section.blocks | where: 'type', 'step' -%}
+    {%- if steps.size > 0 -%}
+      <div class="mil-book__how">
+        {%- if section.settings.steps_heading != blank -%}
+          <p class="mil-book__how-title mil-stamp">{{ section.settings.steps_heading }}</p>
+        {%- endif -%}
+        <ol class="mil-book__steps" role="list">
+          {%- for block in steps -%}
+            <li class="mil-book__step" {{ block.shopify_attributes }}>
+              <span class="mil-book__step-num mil-meta" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+              <div>
+                <p class="mil-book__step-title">{{ block.settings.title }}</p>
+                {%- if block.settings.text != blank -%}<p class="mil-book__step-text">{{ block.settings.text }}</p>{%- endif -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ol>
+        {%- if section.settings.steps_note != blank -%}
+          <p class="mil-book__how-note mil-meta">{{ section.settings.steps_note }}</p>
+        {%- endif -%}
+      </div>
     {%- endif -%}
     <div class="mil-book__media mil-linen">
       {%- if section.settings.video != blank -%}
@@ -41,6 +64,12 @@
   </div>
 
   <div class="mil-book__card" id="book-form">
+    {%- if section.settings.format_note != blank -%}
+      <p class="mil-book__format">
+        <svg class="mil-book__pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span>{{ section.settings.format_note }}</span>
+      </p>
+    {%- endif -%}
     {%- if section.settings.offer_text != blank -%}
       <div class="mil-book__offer" data-mil-offer data-end="{{ section.settings.offer_end | strip | escape }}">
         <p class="mil-book__offer-title mil-stamp">{{ section.settings.offer_text }}</p>
@@ -186,6 +215,16 @@
   .mil-book__points { margin: 18px 0 28px; padding: 0; list-style: none; display: grid; gap: 8px; }
   .mil-book__points li { display: flex; gap: 10px; font-size: 17px; }
   .mil-book__points li::before { content: '\2715'; color: var(--mil-accent); font-size: 12px; transform: translateY(4px); }
+  .mil-book__how { margin: 0 0 30px; padding: 20px 0 4px; border-top: 1px solid var(--mil-rule); max-width: 52ch; }
+  .mil-book__how-title { margin: 0 0 14px; font-size: 13px; }
+  .mil-book__steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+  .mil-book__step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: baseline; }
+  .mil-book__step-num { color: var(--mil-accent); }
+  .mil-book__step-title { margin: 0 0 2px; font: italic 500 21px / 1.2 var(--mil-serif); }
+  .mil-book__step-text { margin: 0; font-size: 16px; line-height: 1.5; }
+  .mil-book__how-note { margin: 16px 0 0; color: var(--mil-faint); }
+  .mil-book__format { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin: 0 0 18px; padding: 10px 12px; background: var(--mil-tile); font-size: 16px; line-height: 1.4; text-align: left; }
+  .mil-book__pin { flex: none; margin-top: 2px; color: var(--mil-accent); }
   .mil-book__media { aspect-ratio: 5 / 4; overflow: hidden; }
   .mil-book__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .mil-book__media img,
@@ -512,6 +551,9 @@
     { "type": "image_picker", "id": "image", "label": "Image" },
     { "type": "video", "id": "video", "label": "Video (replaces the image)", "info": "Plays silently on loop. Upload in Content → Files." },
     { "type": "header", "content": "Form" },
+    { "type": "text", "id": "steps_heading", "label": "How booking works heading", "default": "How booking works", "info": "Add \"Booking step\" blocks to list the steps." },
+    { "type": "text", "id": "steps_note", "label": "Note under the steps", "default": "Need to change your time? Use the link in your confirmation email, or call or text." },
+    { "type": "text", "id": "format_note", "label": "Appointment format note", "default": "In person at my studio in Keansburg, NJ. Not a video call.", "info": "Shown at the top of the booking card. Leave blank to hide." },
     { "type": "text", "id": "form_title", "label": "Form title", "default": "Reserve a slot" },
     { "type": "textarea", "id": "interests", "label": "\"Interested in\" options", "info": "One per line.", "default": "A custom hat\nA ready-to-wear hat\nA gift\nJust browsing / not sure yet" },
     { "type": "text", "id": "button", "label": "Button", "default": "Reserve my slot" },
@@ -545,6 +587,14 @@
       "type": "point",
       "name": "Reassurance",
       "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "About 30 minutes, one on one" }]
+    },
+    {
+      "type": "step",
+      "name": "Booking step",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Pick a time" },
+        { "type": "text", "id": "text", "label": "Text" }
+      ]
     }
   ],
   "presets": [
