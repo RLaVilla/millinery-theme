@@ -28,7 +28,7 @@
           "type": "faq",
           "settings": {
             "question": "Where do you pop up?",
-            "answer": "<p>High-end restaurants, hotels, private events and brand activations. Tell us about your space and we'll take it from there.</p>"
+            "answer": "<p>Restaurants, hotels, private events and brand activations. Tell us about your space and we'll take it from there.</p>"
           }
         },
         "b5": {
@@ -57,7 +57,7 @@
       "settings": {
         "tag": "Events",
         "title": "The Pop-Up Hat Shop",
-        "intro": "<p>The Millinery pops up at high-end restaurants, hotels and private events, bringing a hand-picked collection of hats and a personal fitting to your guests.</p>",
+        "intro": "<p>The Millinery pops up at restaurants, hotels and private events, bringing a hand-picked collection of hats and a personal fitting to your guests.</p>",
         "cta": "Host a pop-up",
         "inquiry_label": "Pop-Up Hat Shop",
         "form_title": "Host a pop-up",
