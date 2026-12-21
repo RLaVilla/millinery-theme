@@ -1,0 +1,240 @@
+{% comment %}
+  The Millinery — The Belt Bar. Intro copy and an optional photo, a short
+  "what's included" row, then an event inquiry form. The form is Shopify's
+  native contact form, so every inquiry arrives in the store's inbox with
+  each field labelled (Event type, Event date, Guest count, and so on).
+{% endcomment %}
+{%- liquid
+  assign form_id = 'MilBeltBar-' | append: section.id
+  assign event_types = section.settings.event_types | newline_to_br | split: '<br />'
+-%}
+<div class="mil-bb mil-section mil-wrap">
+  <header class="mil-bb__hero{% if section.settings.image != blank %} mil-bb__hero--media{% endif %}">
+    <div class="mil-bb__copy">
+      {%- if section.settings.tag != blank -%}<span class="mil-tag mil-bb__tag">{{ section.settings.tag }}</span>{%- endif -%}
+      <h1 class="mil-bb__title">{{ section.settings.title | default: page.title }}</h1>
+      {%- if section.settings.intro != blank -%}<div class="mil-bb__intro">{{ section.settings.intro }}</div>{%- endif -%}
+      {%- if section.settings.cta != blank -%}
+        <a class="mil-btn mil-bb__cta" href="#belt-bar-inquiry">{{ section.settings.cta }}</a>
+      {%- endif -%}
+    </div>
+    {%- if section.settings.image != blank -%}
+      <div class="mil-bb__media">
+        {{ section.settings.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 900px) 45vw, 100vw', loading: 'eager', alt: section.settings.image.alt | default: section.settings.title }}
+      </div>
+    {%- endif -%}
+  </header>
+
+  {%- if section.blocks.size > 0 -%}
+    <ul class="mil-bb__points" role="list">
+      {%- for block in section.blocks -%}
+        <li class="mil-bb__point" {{ block.shopify_attributes }}>
+          <span class="mil-stamp mil-bb__num">{{ forloop.index | prepend: '0' }}</span>
+          <p class="mil-bb__point-title">{{ block.settings.title }}</p>
+          {%- if block.settings.text != blank -%}<p class="mil-bb__point-text">{{ block.settings.text }}</p>{%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  <div class="mil-bb__inquiry" id="belt-bar-inquiry">
+    <div class="mil-bb__inquiry-head">
+      <h2 class="mil-bb__form-title">{{ section.settings.form_title }}</h2>
+      {%- if section.settings.form_intro != blank -%}<div class="mil-bb__form-intro">{{ section.settings.form_intro }}</div>{%- endif -%}
+    </div>
+
+    {%- form 'contact', id: form_id, class: 'mil-bb__form' -%}
+      {%- if form.posted_successfully? -%}
+        <div class="mil-bb__done" role="status">
+          <p class="mil-bb__done-title">{{ section.settings.success_title }}</p>
+          <p>{{ section.settings.success_text }}</p>
+        </div>
+      {%- else -%}
+        {%- if form.errors -%}
+          <div class="mil-bb__errors mil-meta" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <input type="hidden" name="contact[Inquiry]" value="The Belt Bar">
+
+        <fieldset class="mil-bb__group">
+          <legend class="mil-stamp">The event</legend>
+          <div class="mil-bb__grid">
+            <label class="mil-field mil-field--full">
+              <span>Event type</span>
+              <select name="contact[Event type]" required>
+                <option value="" disabled selected>Choose one</option>
+                {%- for opt in event_types -%}
+                  {%- assign o = opt | strip -%}
+                  {%- if o != blank -%}<option value="{{ o | escape }}">{{ o }}</option>{%- endif -%}
+                {%- endfor -%}
+              </select>
+            </label>
+            <label class="mil-field">
+              <span>Event date</span>
+              <input type="date" name="contact[Event date]" required>
+            </label>
+            <label class="mil-field">
+              <span>Number of guests</span>
+              <input type="number" name="contact[Guest count]" min="1" step="1" inputmode="numeric" required placeholder="e.g. 40">
+            </label>
+            <label class="mil-field mil-field--full">
+              <span>Event location</span>
+              <input type="text" name="contact[Event location]" required placeholder="Venue, city and state">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="mil-bb__group">
+          <legend class="mil-stamp">Your details</legend>
+          <div class="mil-bb__grid">
+            <label class="mil-field">
+              <span>Name</span>
+              <input type="text" name="contact[name]" autocomplete="name" required value="{{ form.name }}">
+            </label>
+            <label class="mil-field">
+              <span>Company or brand <em>(optional)</em></span>
+              <input type="text" name="contact[Company]" autocomplete="organization">
+            </label>
+            <label class="mil-field">
+              <span>Email</span>
+              <input type="email" name="contact[email]" autocomplete="email" required value="{{ form.email }}">
+            </label>
+            <label class="mil-field">
+              <span>Phone</span>
+              <input type="tel" name="contact[phone]" autocomplete="tel" required value="{{ form.phone }}">
+            </label>
+            <label class="mil-field mil-field--full">
+              <span>Tell us about it <em>(optional)</em></span>
+              <textarea name="contact[body]" rows="5" placeholder="{{ section.settings.notes_placeholder | escape }}">{{ form.body }}</textarea>
+            </label>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="mil-btn mil-bb__submit">{{ section.settings.button }}</button>
+        {%- if section.settings.fine_print != blank -%}
+          <p class="mil-bb__fine mil-meta">{{ section.settings.fine_print }}</p>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</div>
+
+<style>
+  #shopify-section-{{ section.id }} { --mil-pt: calc({{ section.settings.pad_top }}px * var(--mil-space, 1)); --mil-pb: calc({{ section.settings.pad_bottom }}px * var(--mil-space, 1)); }
+  .mil-bb { padding-block: var(--mil-pt) var(--mil-pb); }
+
+  .mil-bb__hero { display: grid; gap: clamp(28px, 5vw, 72px); align-items: center; margin-bottom: clamp(40px, 6vw, 80px); }
+  .mil-bb__hero--media { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mil-bb__copy { max-width: 640px; }
+  .mil-bb__tag { color: var(--mil-accent); }
+  .mil-bb__title { margin: 16px 0 16px; font: 500 clamp(40px, 5.4vw, 76px) / 1 var(--mil-serif); letter-spacing: -0.01em; }
+  .mil-bb__intro { font-size: 19px; line-height: 1.6; color: color-mix(in srgb, var(--mil-ink) 82%, transparent); }
+  .mil-bb__intro p { margin: 0 0 14px; }
+  .mil-bb__intro p:last-child { margin-bottom: 0; }
+  .mil-bb__cta { margin-top: 26px; min-width: 220px; }
+  .mil-bb__media { aspect-ratio: 4 / 5; overflow: hidden; border: 3px double var(--mil-ink); }
+  .mil-bb__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .mil-bb__points { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; margin: 0 0 clamp(48px, 7vw, 96px); padding: 0; list-style: none; border-top: 1px solid var(--mil-rule); }
+  .mil-bb__point { padding: 22px 24px 24px 0; border-bottom: 1px solid var(--mil-rule); }
+  .mil-bb__num { font-size: 12px; color: var(--mil-accent); }
+  .mil-bb__point-title { margin: 10px 0 6px; font: 500 22px / 1.2 var(--mil-serif); }
+  .mil-bb__point-text { margin: 0; font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--mil-ink) 78%, transparent); }
+
+  .mil-bb__inquiry { display: grid; grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.3fr); gap: clamp(28px, 5vw, 80px); align-items: start; scroll-margin-top: 90px; }
+  .mil-bb__inquiry-head { position: sticky; top: 90px; }
+  .mil-bb__form-title { margin: 0 0 12px; font: 500 clamp(30px, 3.4vw, 46px) / 1.05 var(--mil-serif); }
+  .mil-bb__form-intro { font-size: 17px; line-height: 1.55; color: color-mix(in srgb, var(--mil-ink) 80%, transparent); }
+  .mil-bb__form-intro p { margin: 0 0 12px; }
+
+  .mil-bb__group { margin: 0 0 26px; padding: 0; border: 0; }
+  .mil-bb__group legend { margin-bottom: 12px; padding: 0; font-size: 13px; }
+  .mil-bb__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .mil-bb .mil-field { display: flex; flex-direction: column; gap: 6px; }
+  .mil-bb .mil-field--full { grid-column: 1 / -1; }
+  .mil-bb .mil-field > span { font: 400 var(--mil-small) / 1.3 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+  .mil-bb .mil-field em { font-style: normal; color: var(--mil-faint); text-transform: none; letter-spacing: 0; }
+  .mil-bb .mil-field input,
+  .mil-bb .mil-field select,
+  .mil-bb .mil-field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 13px;
+    border: 1px solid var(--mil-rule);
+    border-radius: 0;
+    background-color: #fff;
+    color: var(--mil-ink);
+    font: 400 16px / 1.4 var(--mil-serif);
+    appearance: none;
+  }
+  .mil-bb .mil-field select {
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 32px;
+  }
+  .mil-bb .mil-field input:focus,
+  .mil-bb .mil-field select:focus,
+  .mil-bb .mil-field textarea:focus { outline: 1px solid var(--mil-ink); outline-offset: 0; border-color: var(--mil-ink); }
+  .mil-bb__submit { margin-top: 4px; min-width: 240px; }
+  .mil-bb__fine { margin: 12px 0 0; color: var(--mil-faint); }
+  .mil-bb__errors { margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--mil-accent); color: var(--mil-accent); }
+  .mil-bb__errors ul { margin: 0; padding-left: 16px; }
+  .mil-bb__done { padding: 28px; border: 3px double var(--mil-ink); }
+  .mil-bb__done-title { margin: 0 0 8px; font: 500 30px / 1.1 var(--mil-serif); }
+  .mil-bb__done p { margin: 0; }
+
+  @media (max-width: 899px) {
+    .mil-bb__hero--media,
+    .mil-bb__inquiry { grid-template-columns: 1fr; }
+    .mil-bb__inquiry-head { position: static; }
+    .mil-bb__grid { grid-template-columns: 1fr; }
+    .mil-bb__submit, .mil-bb__cta { width: 100%; }
+    .mil-bb__point { padding-right: 0; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Millinery Belt Bar",
+  "settings": [
+    { "type": "text", "id": "tag", "label": "Tag", "default": "Events" },
+    { "type": "text", "id": "title", "label": "Title", "default": "The Belt Bar" },
+    { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Introducing The Belt Bar by The Millinery. We bring our leatherwork to private celebrations, brand events, and corporate gatherings.</p><p>Each guest has a belt sized for a personal fit, with the option to add engraved initials, a date, or a detail of their own.</p>" },
+    { "type": "text", "id": "cta", "label": "Intro button", "default": "Plan your Belt Bar", "info": "Scrolls to the inquiry form. Leave empty to hide." },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Optional. Shown beside the intro." },
+    { "type": "header", "content": "Inquiry form" },
+    { "type": "text", "id": "form_title", "label": "Form heading", "default": "Bring the Belt Bar to your event" },
+    { "type": "richtext", "id": "form_intro", "label": "Form intro", "default": "<p>Tell us a little about your event and we'll be in touch with availability and next steps.</p>" },
+    { "type": "textarea", "id": "event_types", "label": "Event types", "info": "One per line.", "default": "Private celebration\nWedding\nBirthday or party\nBrand event\nCorporate gathering\nOther" },
+    { "type": "text", "id": "notes_placeholder", "label": "Notes placeholder", "default": "Theme, timing, engraving ideas, budget, or anything else we should know." },
+    { "type": "text", "id": "button", "label": "Send button", "default": "Send inquiry" },
+    { "type": "text", "id": "fine_print", "label": "Fine print", "default": "We usually reply within one to two business days." },
+    { "type": "text", "id": "success_title", "label": "Thank-you headline", "default": "Thank you, your inquiry is on its way." },
+    { "type": "text", "id": "success_text", "label": "Thank-you text", "default": "We'll be in touch by email soon to talk through your event." },
+    { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 32 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom spacing", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 120 }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Highlight",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Highlight" },
+        { "type": "textarea", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Millinery Belt Bar",
+      "blocks": [
+        { "type": "point", "settings": { "title": "We come to you", "text": "Our leatherwork, set up at your private celebration, brand event, or corporate gathering." } },
+        { "type": "point", "settings": { "title": "A personal fit", "text": "Every guest has a belt sized to fit them." } },
+        { "type": "point", "settings": { "title": "Made their own", "text": "Add engraved initials, a date, or a detail of their own." } }
+      ]
+    }
+  ]
+}
+{% endschema %}
