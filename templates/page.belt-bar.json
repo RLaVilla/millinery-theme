@@ -1,0 +1,33 @@
+{
+  "sections": {
+    "main": {
+      "type": "mil-belt-bar",
+      "blocks": {
+        "pt1": {
+          "type": "point",
+          "settings": {
+            "title": "We come to you",
+            "text": "Our leatherwork, set up at your private celebration, brand event, or corporate gathering."
+          }
+        },
+        "pt2": {
+          "type": "point",
+          "settings": {
+            "title": "A personal fit",
+            "text": "Every guest has a belt sized to fit them."
+          }
+        },
+        "pt3": {
+          "type": "point",
+          "settings": {
+            "title": "Made their own",
+            "text": "Add engraved initials, a date, or a detail of their own."
+          }
+        }
+      },
+      "block_order": ["pt1", "pt2", "pt3"],
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}
