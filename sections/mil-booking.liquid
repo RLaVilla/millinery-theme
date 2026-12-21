@@ -3,7 +3,9 @@
   Headline, three quick reassurances, photo, and a request form that emails
   the shop (Shopify contact form). Optional: paste a booking embed (Calendly,
   Square, Acuity…) to replace the form. Adds a sticky Book / Call bar on mobile
-  and fires a "fitting_request" event (a Shopify custom pixel sends it to Meta as "Schedule").
+  and, on a booking, sends Meta "Schedule" straight from the page (first-party, so the ad
+  click ID and Meta cookies are kept) with the Calendly booking ID as the event ID for
+  deduplication. Also publishes a "fitting_request" Shopify event.
 {% endcomment %}
 {%- liquid
   assign phone_digits = section.settings.phone | remove: ' ' | remove: '.' | remove: '-' | remove: '(' | remove: ')'
@@ -493,6 +495,43 @@
     }
 
     // Calendly: inline embed, UTMs passed through, conversion on a completed booking
+    // Meta pixel on the page itself (not Shopify's pixel sandbox): keeps fbclid / _fbc / _fbp
+    // so bookings can be tied back to the ad. Only runs when marketing + data sale are allowed.
+    const PIXEL_ID = {{ section.settings.meta_pixel_id | strip | json }};
+    const consent = (cb) => {
+      const check = () => {
+        const cp = window.Shopify?.customerPrivacy;
+        if (!cp) return cb(true);
+        const marketing = typeof cp.marketingAllowed === 'function' ? cp.marketingAllowed() : true;
+        const sale = typeof cp.saleOfDataAllowed === 'function' ? cp.saleOfDataAllowed() : true;
+        cb(marketing && sale);
+      };
+      if (window.Shopify?.customerPrivacy || typeof window.Shopify?.loadFeatures !== 'function') return check();
+      window.Shopify.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], () => check());
+    };
+    const loadMeta = () => {
+      if (!PIXEL_ID || window.__milMetaInit) return;
+      window.__milMetaInit = true;
+      /* eslint-disable */
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      /* eslint-enable */
+      window.fbq('init', PIXEL_ID);
+    };
+    const trackBooking = (eventId, via) => {
+      try { window.Shopify?.analytics?.publish?.('fitting_request', { page: location.pathname, via, event_id: eventId }); } catch {}
+      consent((ok) => {
+        if (!ok || !PIXEL_ID) return;
+        loadMeta();
+        window.fbq('track', 'Schedule', { content_name: 'Private hat fitting', via }, { eventID: eventId });
+      });
+    };
+    // Load early so Meta picks up the ad's fbclid from this page's URL
+    if (PIXEL_ID) consent((ok) => { if (ok) loadMeta(); });
+
     const calWrap = root.querySelector('[data-mil-calendly]');
     if (calWrap) {
       const q = new URLSearchParams(location.search);
@@ -519,7 +558,8 @@
         }
         if (ev === 'calendly.event_scheduled' && !fired) {
           fired = true;
-          try { window.Shopify?.analytics?.publish?.('fitting_request', { page: location.pathname, via: 'calendly' }); } catch {}
+          const inviteeUri = e.data.payload?.invitee?.uri || '';
+          trackBooking(inviteeUri.split('/').filter(Boolean).pop() || `fit-${Date.now()}`, 'calendly');
           root.querySelector('[data-mil-cal-done]')?.removeAttribute('hidden');
         }
       });
@@ -527,7 +567,7 @@
 
     // Conversion: fire once when the thank-you state shows
     if (root.querySelector('[data-mil-booked]')) {
-      try { window.Shopify?.analytics?.publish?.('fitting_request', { page: location.pathname }); } catch {}
+      trackBooking(`fit-${Date.now()}`, 'form');
       root.scrollIntoView({ block: 'start' });
     }
 
@@ -577,6 +617,7 @@
     { "type": "text", "id": "offer_note", "label": "Offer note", "default": "Book your first fitting on our site through January 2 and get 10% off your custom hat, applied at the fitting." },
     { "type": "text", "id": "offer_end", "label": "Offer end date", "default": "2027-01-02", "info": "YYYY-MM-DD. The offer hides automatically after this day." },
     { "type": "text", "id": "offer_q", "label": "Calendly question number for the offer", "info": "Optional. Add a question in Calendly (e.g. \"Offer\") and enter its number here (1 = first custom question). The offer headline is filled in so it shows on every booking." },
+    { "type": "text", "id": "meta_pixel_id", "label": "Meta pixel ID", "info": "Sends Meta \"Schedule\" from this page when someone books. Leave blank to turn off. Don't also send Schedule from a custom pixel, or bookings count twice." },
     { "type": "text", "id": "phone", "label": "Phone (call & text)", "default": "(657) 767-2894" },
     { "type": "checkbox", "id": "sticky_bar", "label": "Sticky Book / Call bar on mobile", "default": true },
     { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 24 },
