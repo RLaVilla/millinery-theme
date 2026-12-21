@@ -1,0 +1,39 @@
+{
+  "sections": {
+    "main": {
+      "type": "mil-events",
+      "blocks": {
+        "b1": {
+          "type": "offer",
+          "settings": {
+            "kicker": "Leatherwork",
+            "title": "The Belt Bar",
+            "text": "A belt for every guest, sized for a personal fit and engraved with initials, a date, or a detail of their own.",
+            "link": "/pages/the-belt-bar",
+            "label": "Plan your Belt Bar"
+          }
+        },
+        "b2": {
+          "type": "offer",
+          "settings": {
+            "kicker": "Hats",
+            "title": "The Pop-Up Hat Shop",
+            "text": "A hand-picked collection of Millinery hats and personal fittings, set up at your restaurant, venue, or event.",
+            "link": "/pages/pop-up-hat-shop",
+            "label": "Host a pop-up"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2"
+      ],
+      "settings": {
+        "footer_link": "/pages/contact"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

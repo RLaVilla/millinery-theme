@@ -1,0 +1,74 @@
+{
+  "sections": {
+    "main": {
+      "type": "mil-belt-bar",
+      "blocks": {
+        "b1": {
+          "type": "point",
+          "settings": {
+            "title": "We come to you",
+            "text": "A curated collection of Millinery hats, set up at your restaurant, venue, or event."
+          }
+        },
+        "b2": {
+          "type": "point",
+          "settings": {
+            "title": "Fitted on the spot",
+            "text": "Guests try on, get sized, and find the hat that suits them."
+          }
+        },
+        "b3": {
+          "type": "point",
+          "settings": {
+            "title": "An evening to remember",
+            "text": "A one-of-a-kind experience your guests will talk about."
+          }
+        },
+        "b4": {
+          "type": "faq",
+          "settings": {
+            "question": "Where do you pop up?",
+            "answer": "<p>High-end restaurants, hotels, private events and brand activations. Tell us about your space and we'll take it from there.</p>"
+          }
+        },
+        "b5": {
+          "type": "faq",
+          "settings": {
+            "question": "How far ahead should we book?",
+            "answer": "<p>As early as you can. Send an inquiry and we'll confirm availability for your date.</p>"
+          }
+        },
+        "b6": {
+          "type": "faq",
+          "settings": {
+            "question": "What do you need from us?",
+            "answer": "<p>A little space near the entrance or bar and a table. We bring everything else.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6"
+      ],
+      "settings": {
+        "tag": "Events",
+        "title": "The Pop-Up Hat Shop",
+        "intro": "<p>The Millinery pops up at high-end restaurants, hotels and private events, bringing a hand-picked collection of hats and a personal fitting to your guests.</p>",
+        "cta": "Host a pop-up",
+        "inquiry_label": "Pop-Up Hat Shop",
+        "form_title": "Host a pop-up",
+        "form_intro": "<p>Tell us about your venue or event and we'll be in touch with dates and details.</p>",
+        "event_types": "Restaurant or bar\nHotel\nPrivate event\nBrand event\nCorporate gathering\nOther",
+        "notes_placeholder": "Your venue, the crowd, timing, or anything else we should know.",
+        "success_text": "We'll be in touch by email soon to talk through your pop-up."
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

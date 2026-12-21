@@ -1,5 +1,6 @@
 {% comment %}
-  The Millinery — The Belt Bar. Intro copy and an optional photo, a short
+  The Millinery — event service page (The Belt Bar, the pop-up hat shop).
+  Intro copy and an optional photo, a short
   "what's included" row, then an event inquiry form. The form is Shopify's
   native contact form, so every inquiry arrives in the store's inbox with
   each field labelled (Event type, Event date, Guest count, and so on).
@@ -15,7 +16,7 @@
       <h1 class="mil-bb__title">{{ section.settings.title | default: page.title }}</h1>
       {%- if section.settings.intro != blank -%}<div class="mil-bb__intro">{{ section.settings.intro }}</div>{%- endif -%}
       {%- if section.settings.cta != blank -%}
-        <a class="mil-btn mil-bb__cta" href="#belt-bar-inquiry">{{ section.settings.cta }}</a>
+        <a class="mil-btn mil-bb__cta" href="#inquiry">{{ section.settings.cta }}</a>
       {%- endif -%}
     </div>
     {%- if section.settings.image != blank -%}
@@ -25,9 +26,20 @@
     {%- endif -%}
   </header>
 
-  {%- if section.blocks.size > 0 -%}
+  {%- liquid
+    assign points = section.blocks | where: 'type', 'point'
+    assign faqs = section.blocks | where: 'type', 'faq'
+    assign shot_count = 0
+    for i in (1..4)
+      assign key = 'gallery_' | append: i
+      if section.settings[key] != blank
+        assign shot_count = shot_count | plus: 1
+      endif
+    endfor
+  -%}
+  {%- if points.size > 0 -%}
     <ul class="mil-bb__points" role="list">
-      {%- for block in section.blocks -%}
+      {%- for block in points -%}
         <li class="mil-bb__point" {{ block.shopify_attributes }}>
           <span class="mil-stamp mil-bb__num">{{ forloop.index | prepend: '0' }}</span>
           <p class="mil-bb__point-title">{{ block.settings.title }}</p>
@@ -37,7 +49,22 @@
     </ul>
   {%- endif -%}
 
-  <div class="mil-bb__inquiry" id="belt-bar-inquiry">
+  {%- if shot_count > 0 -%}
+    <div class="mil-bb__strip" style="--mil-bb-cols: {{ shot_count }};">
+      {%- for i in (1..4) -%}
+        {%- assign key = 'gallery_' | append: i -%}
+        {%- assign img = section.settings[key] -%}
+        {%- if img == blank -%}{%- continue -%}{%- endif -%}
+        <figure class="mil-bb__shot">
+          {{ img | image_url: width: 1000 | image_tag: widths: '400, 700, 1000', sizes: '(min-width: 900px) 25vw, 50vw', loading: 'lazy', alt: img.alt | default: section.settings.title }}
+        </figure>
+      {%- endfor -%}
+    </div>
+  {%- elsif request.design_mode -%}
+    <p class="mil-bb__hint mil-meta">Add up to 4 photos under "Photo strip" in the sidebar to show a row of event shots here.</p>
+  {%- endif -%}
+
+  <div class="mil-bb__inquiry" id="inquiry">
     <div class="mil-bb__inquiry-head">
       <h2 class="mil-bb__form-title">{{ section.settings.form_title }}</h2>
       {%- if section.settings.form_intro != blank -%}<div class="mil-bb__form-intro">{{ section.settings.form_intro }}</div>{%- endif -%}
@@ -53,7 +80,7 @@
         {%- if form.errors -%}
           <div class="mil-bb__errors mil-meta" role="alert">{{ form.errors | default_errors }}</div>
         {%- endif -%}
-        <input type="hidden" name="contact[Inquiry]" value="The Belt Bar">
+        <input type="hidden" name="contact[Inquiry]" value="{{ section.settings.inquiry_label | default: section.settings.title | default: page.title | escape }}">
 
         <fieldset class="mil-bb__group">
           <legend class="mil-stamp">The event</legend>
@@ -116,6 +143,20 @@
       {%- endif -%}
     {%- endform -%}
   </div>
+
+  {%- if faqs.size > 0 -%}
+    <div class="mil-bb__faq">
+      <h2 class="mil-bb__faq-title">{{ section.settings.faq_heading }}</h2>
+      <div class="mil-bb__faq-list">
+        {%- for block in faqs -%}
+          <details class="mil-bb__q" {{ block.shopify_attributes }}>
+            <summary>{{ block.settings.question }}</summary>
+            <div class="mil-bb__a">{{ block.settings.answer }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
 </div>
 
 <style>
@@ -184,9 +225,28 @@
   .mil-bb__done-title { margin: 0 0 8px; font: 500 30px / 1.1 var(--mil-serif); }
   .mil-bb__done p { margin: 0; }
 
+  .mil-bb__strip { display: grid; grid-template-columns: repeat(var(--mil-bb-cols), minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); margin: 0 0 clamp(48px, 7vw, 96px); }
+  .mil-bb__shot { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; }
+  .mil-bb__shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mil-bb__hint { margin: 0 0 48px; padding: 18px; border: 1px dashed var(--mil-rule); color: var(--mil-faint); text-align: center; }
+
+  .mil-bb__faq { display: grid; grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.3fr); gap: clamp(28px, 5vw, 80px); margin-top: clamp(56px, 8vw, 112px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--mil-rule); }
+  .mil-bb__faq-title { margin: 0; font: 500 clamp(30px, 3.4vw, 46px) / 1.05 var(--mil-serif); }
+  .mil-bb__faq-list { border-top: 1px solid var(--mil-rule); }
+  .mil-bb__q { border-bottom: 1px solid var(--mil-rule); }
+  .mil-bb__q summary { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font: 500 20px / 1.3 var(--mil-serif); cursor: pointer; list-style: none; }
+  .mil-bb__q summary::-webkit-details-marker { display: none; }
+  .mil-bb__q summary::after { content: '+'; font: 400 22px / 1 var(--mil-mono); color: var(--mil-accent); transition: transform 0.2s; }
+  .mil-bb__q[open] summary::after { transform: rotate(45deg); }
+  .mil-bb__q summary:hover { color: var(--mil-accent); }
+  .mil-bb__a { padding: 0 0 20px; font-size: 17px; line-height: 1.6; color: color-mix(in srgb, var(--mil-ink) 80%, transparent); }
+  .mil-bb__a p { margin: 0 0 10px; }
+
   @media (max-width: 899px) {
     .mil-bb__hero--media,
-    .mil-bb__inquiry { grid-template-columns: 1fr; }
+    .mil-bb__inquiry,
+    .mil-bb__faq { grid-template-columns: 1fr; }
+    .mil-bb__strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mil-bb__inquiry-head { position: static; }
     .mil-bb__grid { grid-template-columns: 1fr; }
     .mil-bb__submit, .mil-bb__cta { width: 100%; }
@@ -196,14 +256,20 @@
 
 {% schema %}
 {
-  "name": "Millinery Belt Bar",
+  "name": "Millinery event service",
   "settings": [
     { "type": "text", "id": "tag", "label": "Tag", "default": "Events" },
     { "type": "text", "id": "title", "label": "Title", "default": "The Belt Bar" },
     { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Introducing The Belt Bar by The Millinery. We bring our leatherwork to private celebrations, brand events, and corporate gatherings.</p><p>Each guest has a belt sized for a personal fit, with the option to add engraved initials, a date, or a detail of their own.</p>" },
     { "type": "text", "id": "cta", "label": "Intro button", "default": "Plan your Belt Bar", "info": "Scrolls to the inquiry form. Leave empty to hide." },
     { "type": "image_picker", "id": "image", "label": "Image", "info": "Optional. Shown beside the intro." },
+    { "type": "header", "content": "Photo strip" },
+    { "type": "image_picker", "id": "gallery_1", "label": "Photo 1" },
+    { "type": "image_picker", "id": "gallery_2", "label": "Photo 2" },
+    { "type": "image_picker", "id": "gallery_3", "label": "Photo 3" },
+    { "type": "image_picker", "id": "gallery_4", "label": "Photo 4" },
     { "type": "header", "content": "Inquiry form" },
+    { "type": "text", "id": "inquiry_label", "label": "Inquiry label in email", "info": "Shown as \"Inquiry\" in the email you receive. Defaults to the title." },
     { "type": "text", "id": "form_title", "label": "Form heading", "default": "Bring the Belt Bar to your event" },
     { "type": "richtext", "id": "form_intro", "label": "Form intro", "default": "<p>Tell us a little about your event and we'll be in touch with availability and next steps.</p>" },
     { "type": "textarea", "id": "event_types", "label": "Event types", "info": "One per line.", "default": "Private celebration\nWedding\nBirthday or party\nBrand event\nCorporate gathering\nOther" },
@@ -212,6 +278,7 @@
     { "type": "text", "id": "fine_print", "label": "Fine print", "default": "We usually reply within one to two business days." },
     { "type": "text", "id": "success_title", "label": "Thank-you headline", "default": "Thank you, your inquiry is on its way." },
     { "type": "text", "id": "success_text", "label": "Thank-you text", "default": "We'll be in touch by email soon to talk through your event." },
+    { "type": "text", "id": "faq_heading", "label": "FAQ heading", "default": "Good to know" },
     { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 32 },
     { "type": "range", "id": "pad_bottom", "label": "Bottom spacing", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 120 }
   ],
@@ -223,9 +290,17 @@
         { "type": "text", "id": "title", "label": "Title", "default": "Highlight" },
         { "type": "textarea", "id": "text", "label": "Text" }
       ]
+    },
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Answer</p>" }
+      ]
     }
   ],
-  "max_blocks": 4,
+  "max_blocks": 14,
   "presets": [
     {
       "name": "Millinery Belt Bar",

@@ -3,31 +3,71 @@
     "main": {
       "type": "mil-belt-bar",
       "blocks": {
-        "pt1": {
+        "b1": {
           "type": "point",
           "settings": {
             "title": "We come to you",
             "text": "Our leatherwork, set up at your private celebration, brand event, or corporate gathering."
           }
         },
-        "pt2": {
+        "b2": {
           "type": "point",
           "settings": {
             "title": "A personal fit",
             "text": "Every guest has a belt sized to fit them."
           }
         },
-        "pt3": {
+        "b3": {
           "type": "point",
           "settings": {
             "title": "Made their own",
             "text": "Add engraved initials, a date, or a detail of their own."
           }
+        },
+        "b4": {
+          "type": "faq",
+          "settings": {
+            "question": "How far ahead should we book?",
+            "answer": "<p>As early as you can, especially for weekend dates. Send an inquiry and we'll confirm availability for your date.</p>"
+          }
+        },
+        "b5": {
+          "type": "faq",
+          "settings": {
+            "question": "Where do you travel?",
+            "answer": "<p>We're based in New Jersey and travel for events. Tell us where yours is and we'll let you know what's possible.</p>"
+          }
+        },
+        "b6": {
+          "type": "faq",
+          "settings": {
+            "question": "What can be engraved?",
+            "answer": "<p>Initials, a date, or a short detail of the guest's own. Ask us about logos or event names for brand and corporate events.</p>"
+          }
+        },
+        "b7": {
+          "type": "faq",
+          "settings": {
+            "question": "How does pricing work?",
+            "answer": "<p>It depends on your guest count, belt options and location. Send an inquiry and we'll put together a quote for your event.</p>"
+          }
         }
       },
-      "block_order": ["pt1", "pt2", "pt3"],
-      "settings": {}
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7"
+      ],
+      "settings": {
+        "inquiry_label": "The Belt Bar"
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
