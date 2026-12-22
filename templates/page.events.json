@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -6,6 +15,7 @@
         "b1": {
           "type": "offer",
           "settings": {
+            "video": "shopify://files/videos/belt-bar.mp4",
             "kicker": "Leatherwork",
             "title": "The Belt Bar",
             "text": "A belt for every guest, sized for a personal fit and engraved with initials, a date, or a detail of their own.",
@@ -16,6 +26,7 @@
         "b2": {
           "type": "offer",
           "settings": {
+            "video": "shopify://files/videos/events-popup.mp4",
             "kicker": "Hats",
             "title": "Pop-Up Hat Shop",
             "text": "A hand-picked collection of Millinery hats and personal fittings, set up at your restaurant, venue, or event.",
@@ -29,7 +40,14 @@
         "b2"
       ],
       "settings": {
-        "footer_link": "/pages/contact"
+        "tag": "Events",
+        "title": "Events & Experiences",
+        "intro": "<p>The Millinery comes to you. From weddings and private celebrations to brand launches, corporate gatherings and evenings at the restaurants we love, we bring our craft to the room.</p>",
+        "footer_text": "Have something else in mind?",
+        "footer_label": "Get in touch",
+        "footer_link": "/pages/contact",
+        "pad_top": 32,
+        "pad_bottom": 120
       }
     }
   },
