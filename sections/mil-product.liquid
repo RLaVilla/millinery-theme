@@ -292,6 +292,9 @@
   .mil-pdp__option legend { display: flex; justify-content: space-between; width: 100%; margin-bottom: 10px; }
   .mil-pdp__guide { text-transform: none; letter-spacing: 0; font: italic 15px var(--mil-serif); }
   .mil-pdp__values { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Equal-width boxes: the script sets --mil-value-w to the widest box, then every box matches it */
+  .mil-pdp__values.is-even { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--mil-value-w)), 1fr)); }
+  .mil-pdp__values.is-even .mil-pdp__value span { display: block; }
   .mil-pdp__value { position: relative; cursor: pointer; }
   .mil-pdp__value input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
   .mil-pdp__value span {
@@ -359,6 +362,17 @@
     const add = root.querySelector('[data-mil-add]');
     const price = root.querySelector('[data-mil-price]');
     const radios = [...root.querySelectorAll('[data-mil-option]')];
+
+    // Give every option box the width of the widest one, measured once the brand font is in
+    const evenOut = () => root.querySelectorAll('.mil-pdp__values').forEach((list) => {
+      list.classList.remove('is-even');
+      const widths = [...list.querySelectorAll('.mil-pdp__value span')].map((el) => el.getBoundingClientRect().width);
+      if (!widths.length) return;
+      list.style.setProperty('--mil-value-w', `${Math.ceil(Math.max(...widths))}px`);
+      list.classList.add('is-even');
+    });
+    evenOut();
+    document.fonts?.ready.then(evenOut);
     const money = (cents) =>
       new Intl.NumberFormat(document.documentElement.lang || 'en-US', {
         style: 'currency',
