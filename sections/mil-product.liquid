@@ -182,8 +182,19 @@
         </div>
       {%- endform -%}
 
-      {%- comment -%} Hat-only: skip on sized leather goods (belts etc.) {%- endcomment -%}
-      {%- if section.settings.custom_title != blank and is_sized_good == false and product.gift_card? == false -%}
+      {%- liquid
+        # Hat-only: show the fitting nudge only on products in the hats collection
+        assign is_hat = false
+        assign hat_key = ',' | append: section.settings.custom_collection | append: ','
+        if section.settings.custom_collection == blank
+          if is_sized_good == false and product.gift_card? == false
+            assign is_hat = true
+          endif
+        elsif size_handles contains hat_key
+          assign is_hat = true
+        endif
+      -%}
+      {%- if section.settings.custom_title != blank and is_hat -%}
         <div class="mil-pdp__custom">
           <span class="mil-tag">{{ section.settings.custom_tag }}</span>
           <p class="mil-pdp__custom-title">{{ section.settings.custom_title }}</p>
@@ -476,6 +487,7 @@
     { "type": "text", "id": "gc_promo_tag", "label": "Tag", "default": "The Gift of Giving" },
     { "type": "text", "id": "gc_promo_text", "label": "Text", "default": "Applied automatically at checkout. Give them a private fitting and a hat made just for them. Ends January 2." },
     { "type": "header", "content": "Custom nudge" },
+    { "type": "text", "id": "custom_collection", "label": "Show for products in collection (handle)", "default": "hats", "info": "Only products in this collection show the fitting box. Leave empty to show it on everything except belts and gift cards." },
     { "type": "text", "id": "custom_tag", "label": "Tag", "default": "Made to measure" },
     { "type": "text", "id": "custom_title", "label": "Title", "default": "Want it made for your head?" },
     { "type": "text", "id": "custom_text", "label": "Text", "default": "Reserve a private fitting at the Keansburg studio and we'll make one to your size." },
