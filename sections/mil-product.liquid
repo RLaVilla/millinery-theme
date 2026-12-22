@@ -1,6 +1,6 @@
 {% comment %}
-  The Millinery — product page. Stacked photos on linen (thumbnail rail on
-  desktop, swipe strip on mobile), serif title, typed price, option buttons,
+  The Millinery — product page. One photo at a time on linen (thumbnail rail
+  and arrows on desktop, swipe with a counter on mobile), serif title, typed price, option buttons,
   add to bag + dynamic checkout, details accordions, and a custom-fitting nudge.
 {% endcomment %}
 {%- liquid
@@ -21,7 +21,8 @@
         {%- endfor -%}
       </ol>
     {%- endif -%}
-    <ol class="mil-pdp__media" role="list" data-mil-media>
+    <div class="mil-pdp__stage">
+    <ol class="mil-pdp__media" role="list" data-mil-media tabindex="0" aria-label="Product images">
       {%- for media in product.media -%}
         <li id="Media-{{ section.id }}-{{ media.id }}" class="mil-pdp__slide mil-linen" data-media-id="{{ media.id }}">
           {%- case media.media_type -%}
@@ -51,6 +52,12 @@
         <li class="mil-pdp__slide mil-linen">{{ 'product-apparel-1' | placeholder_svg_tag: 'mil-pdp__ph' }}</li>
       {%- endfor -%}
     </ol>
+    {%- if product.media.size > 1 -%}
+      <button type="button" class="mil-pdp__arrow mil-pdp__arrow--prev" data-mil-step="-1" aria-label="Previous image">&larr;</button>
+      <button type="button" class="mil-pdp__arrow mil-pdp__arrow--next" data-mil-step="1" aria-label="Next image">&rarr;</button>
+      <p class="mil-pdp__count mil-meta" aria-live="polite"><span data-mil-count>1</span> / {{ product.media.size }}</p>
+    {%- endif -%}
+    </div>
   </div>
 
   <div class="mil-pdp__info">
@@ -217,14 +224,36 @@
     padding-block: var(--mil-pt) var(--mil-pb);
   }
   .mil-pdp ol { list-style: none; margin: 0; padding: 0; }
-  .mil-pdp__gallery { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .mil-pdp__gallery { position: sticky; top: 90px; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; }
   .mil-pdp__gallery:not(:has(.mil-pdp__rail)) { grid-template-columns: 1fr; }
-  .mil-pdp__rail { position: sticky; top: 90px; display: grid; gap: 8px; }
+  .mil-pdp__rail { display: grid; gap: 8px; max-height: calc(100vh - 120px); overflow-y: auto; scrollbar-width: none; }
   .mil-pdp__thumb { display: block; aspect-ratio: 4 / 5; overflow: hidden; outline: 1px solid var(--mil-rule); outline-offset: -1px; }
   .mil-pdp__thumb img { width: 100%; height: 100%; object-fit: contain; padding: 8%; }
   .mil-pdp__thumb.is-on { outline-color: var(--mil-ink); }
-  .mil-pdp__media { display: grid; gap: 10px; }
-  .mil-pdp__slide { aspect-ratio: 4 / 5; overflow: hidden; scroll-margin-top: 90px; }
+  .mil-pdp__stage { position: relative; }
+  .mil-pdp__media { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .mil-pdp__media::-webkit-scrollbar { display: none; }
+  .mil-pdp__media:focus-visible { outline: 1px solid var(--mil-ink); outline-offset: 2px; }
+  .mil-pdp__slide { flex: 0 0 100%; aspect-ratio: 4 / 5; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
+  .mil-pdp__arrow {
+    position: absolute;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border: 1px solid var(--mil-rule);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    color: var(--mil-ink);
+    font: 400 18px / 1 var(--mil-mono);
+    cursor: pointer;
+    transition: opacity 0.15s, border-color 0.15s;
+  }
+  .mil-pdp__arrow:hover { border-color: var(--mil-ink); }
+  .mil-pdp__arrow[disabled] { opacity: 0; pointer-events: none; }
+  .mil-pdp__arrow--prev { left: 12px; }
+  .mil-pdp__arrow--next { right: 12px; }
+  .mil-pdp__count { position: absolute; right: 12px; bottom: 12px; margin: 0; padding: 4px 10px; background: rgb(255 255 255 / 0.85); font-size: 12px; }
   .mil-pdp__slide img,
   .mil-pdp__slide video,
   .mil-pdp__slide iframe,
@@ -290,11 +319,9 @@
 
   @media (max-width: 899px) {
     .mil-pdp { grid-template-columns: 1fr; padding-top: 0; }
-    .mil-pdp__gallery { display: block; margin-inline: calc(var(--mil-gutter) * -1); }
+    .mil-pdp__gallery { position: static; display: block; margin-inline: calc(var(--mil-gutter) * -1); }
     .mil-pdp__rail { display: none; }
-    .mil-pdp__media { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-    .mil-pdp__slide { flex: 0 0 88%; scroll-snap-align: center; }
-    .mil-pdp__slide:only-child { flex-basis: 100%; }
+    .mil-pdp__arrow { width: 38px; height: 38px; margin-top: -19px; font-size: 16px; }
     .mil-pdp__sticky { position: static; }
   }
 </style>
@@ -353,25 +380,61 @@
       const url = new URL(location.href);
       url.searchParams.set('variant', v.id);
       history.replaceState(null, '', url);
-      if (v.featured_media) {
-        const slide = root.querySelector(`[data-media-id="${v.featured_media.id}"]`);
-        slide?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      }
+      if (v.featured_media) showMedia(v.featured_media.id, true);
     };
     radios.forEach((r) => r.addEventListener('change', update));
     if (radios.length) markAvailability(selected());
 
-    // Highlight the thumbnail of the photo in view
+    // Gallery: one photo at a time. Thumbs, arrows, keys and swipe move the strip.
+    const track = root.querySelector('[data-mil-media]');
+    const slides = [...track.children];
     const thumbs = [...root.querySelectorAll('.mil-pdp__thumb')];
-    if (thumbs.length) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          thumbs.forEach((t) => t.classList.toggle('is-on', t.hash === `#${e.target.id}`));
-        });
-      }, { rootMargin: '-45% 0px -45% 0px' });
-      root.querySelectorAll('.mil-pdp__slide').forEach((s) => io.observe(s));
+    const prev = root.querySelector('[data-mil-step="-1"]');
+    const next = root.querySelector('[data-mil-step="1"]');
+    const count = root.querySelector('[data-mil-count]');
+    let current = 0;
+
+    const goTo = (i, smooth = true) => {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'instant' });
+      setCurrent(i);
+    };
+    function setCurrent(i) {
+      current = i;
+      thumbs.forEach((t, k) => t.classList.toggle('is-on', k === i));
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === slides.length - 1;
+      if (count) count.textContent = i + 1;
+      slides.forEach((s, k) => s.querySelector('video')?.[k === i ? 'play' : 'pause']?.());
     }
+    function showMedia(id, smooth) {
+      const i = slides.findIndex((s) => s.dataset.mediaId === String(id));
+      if (i > -1) goTo(i, smooth);
+    }
+
+    thumbs.forEach((t, k) =>
+      t.addEventListener('click', (e) => {
+        e.preventDefault();
+        goTo(k);
+      })
+    );
+    [prev, next].forEach((b) => b?.addEventListener('click', () => goTo(current + +b.dataset.milStep)));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        goTo(current + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    let scrollTimer;
+    track.addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => setCurrent(Math.round(track.scrollLeft / track.clientWidth)), 80);
+    }, { passive: true });
+
+    // Open on the chosen variant's photo (e.g. ?variant= links)
+    const startId = variants.find((v) => String(v.id) === idInput.value)?.featured_media?.id;
+    if (startId) showMedia(startId, false);
+    else setCurrent(0);
 
     // "Size guide" link opens and scrolls to the size-guide accordion
     root.querySelector('[data-mil-open-guide]')?.addEventListener('click', (e) => {
