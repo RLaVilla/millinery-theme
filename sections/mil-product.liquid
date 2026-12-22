@@ -279,6 +279,8 @@
   .mil-pdp__slide iframe,
   .mil-pdp__ph { width: 100%; height: 100%; object-fit: contain; display: block; border: 0; }
   .mil-pdp__ph { fill: var(--mil-faint); opacity: 0.25; }
+  /* Videos fill the frame (cropped) instead of sitting as a strip */
+  .mil-pdp__slide video { object-fit: cover; }
 
   .mil-pdp__sticky { position: sticky; top: 90px; }
   .mil-pdp__vendor { margin: 0 0 8px; color: var(--mil-faint); }
