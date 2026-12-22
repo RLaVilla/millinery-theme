@@ -8,7 +8,16 @@
   assign form_id = 'MilProduct-' | append: section.id
   assign phone_digits = section.settings.phone | remove: ' ' | remove: '.' | remove: '-' | remove: '(' | remove: ')'
 -%}
-<div class="mil-pdp mil-section mil-wrap" data-mil-pdp>
+{%- liquid
+  # Frame the gallery to the first photo's shape so square shots aren't letterboxed
+  assign pdp_ratio = product.media.first.preview_image.aspect_ratio | default: 0.8
+  if pdp_ratio < 0.66
+    assign pdp_ratio = 0.66
+  elsif pdp_ratio > 1.5
+    assign pdp_ratio = 1.5
+  endif
+-%}
+<div class="mil-pdp mil-section mil-wrap" data-mil-pdp style="--mil-pdp-ratio: {{ pdp_ratio }};">
   <div class="mil-pdp__gallery">
     {%- if product.media.size > 1 -%}
       <ol class="mil-pdp__rail" role="list">
@@ -234,7 +243,7 @@
   .mil-pdp__media { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .mil-pdp__media::-webkit-scrollbar { display: none; }
   .mil-pdp__media:focus-visible { outline: 1px solid var(--mil-ink); outline-offset: 2px; }
-  .mil-pdp__slide { flex: 0 0 100%; aspect-ratio: 4 / 5; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
+  .mil-pdp__slide { flex: 0 0 100%; aspect-ratio: var(--mil-pdp-ratio, 4 / 5); overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
   .mil-pdp__arrow {
     position: absolute;
     top: 50%;
@@ -258,7 +267,6 @@
   .mil-pdp__slide video,
   .mil-pdp__slide iframe,
   .mil-pdp__ph { width: 100%; height: 100%; object-fit: contain; display: block; border: 0; }
-  .mil-pdp__slide img { padding: 6%; }
   .mil-pdp__ph { fill: var(--mil-faint); opacity: 0.25; }
 
   .mil-pdp__sticky { position: sticky; top: 90px; }
