@@ -15,7 +15,7 @@
         "b1": {
           "type": "offer",
           "settings": {
-            "video": "shopify://files/videos/belt-bar.mp4",
+            "video": "shopify://files/videos/belt-bar (1).mp4",
             "kicker": "Leatherwork",
             "title": "The Belt Bar",
             "text": "A belt for every guest, sized for a personal fit and engraved with initials, a date, or a detail of their own.",
@@ -26,7 +26,7 @@
         "b2": {
           "type": "offer",
           "settings": {
-            "video": "shopify://files/videos/events-popup.mp4",
+            "video": "shopify://files/videos/events-popup (1).mp4",
             "kicker": "Hats",
             "title": "Pop-Up Hat Shop",
             "text": "A hand-picked collection of Millinery hats and personal fittings, set up at your restaurant, venue, or event.",
