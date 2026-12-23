@@ -21,9 +21,14 @@
         "facebook": "https://www.facebook.com/share/1BroAGiXV6/",
         "margin_top": 0
       }
+    },
+    "mil_signup_popup": {
+      "type": "mil-signup-popup",
+      "settings": {}
     }
   },
   "order": [
-    "mil_footer"
+    "mil_footer",
+    "mil_signup_popup"
   ]
 }
