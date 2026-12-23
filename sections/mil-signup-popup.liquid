@@ -47,6 +47,21 @@
       </div>
 
       <div class="mil-pop__body">
+        {%- if section.blocks.size > 0 -%}
+          {%- comment -%} A Shopify Forms inline form block handles signup, including SMS consent. {%- endcomment -%}
+          <p class="mil-meta mil-pop__kicker">{{ section.settings.kicker }}</p>
+          <h2 class="mil-pop__title" id="{{ form_id }}-title">
+            <span class="mil-pop__big">{{ section.settings.offer }}</span>
+            <span class="mil-pop__sub">{{ section.settings.heading }}</span>
+          </h2>
+          <p class="mil-pop__text">{{ section.settings.text }}</p>
+          <div class="mil-pop__app">
+            {%- for block in section.blocks -%}
+              {% render block %}
+            {%- endfor -%}
+          </div>
+          <button type="button" class="mil-pop__no" data-close>No thanks</button>
+        {%- else -%}
         {%- form 'customer', id: form_id, class: 'mil-pop__form' -%}
           {%- if form.posted_successfully? -%}
             <div class="mil-pop__done" data-success>
@@ -88,6 +103,7 @@
             <button type="button" class="mil-pop__no" data-close>No thanks</button>
           {%- endif -%}
         {%- endform -%}
+        {%- endif -%}
       </div>
     </div>
   </mil-signup-popup>
@@ -164,6 +180,8 @@
     .mil-pop__field input:focus { outline: none; background: rgba(255, 255, 255, 0.5); }
     .mil-pop__field .mil-btn { flex: none; padding-inline: 20px; }
 
+    .mil-pop__app { margin: 0; }
+    .mil-pop__app > * { margin: 0 !important; padding: 0 !important; max-width: none !important; }
     .mil-pop__err { margin: 10px 0 0; color: var(--mil-accent); }
     .mil-pop__fine { margin: 14px 0 0; font: 400 12px / 1.5 var(--mil-serif); color: var(--mil-faint); }
     .mil-pop__no {
@@ -306,7 +324,7 @@
     { "type": "text", "id": "kicker", "label": "Small label", "default": "Letters from the studio" },
     { "type": "text", "id": "offer", "label": "Offer", "default": "10% off" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "your first order." },
-    { "type": "textarea", "id": "text", "label": "Text", "default": "Join the list for new hats, fitting days and notes from Carly. Your code comes right after you sign up." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Join the list for new hats, fitting days and notes from Carly. Add your number to get them by text too. Your code shows right after you sign up." },
     { "type": "text", "id": "button", "label": "Button", "default": "Join" },
     { "type": "text", "id": "fine_print", "label": "Fine print", "default": "One use per customer on your first online order. Custom hats not included. Unsubscribe anytime." },
     { "type": "header", "content": "After signup" },
@@ -314,6 +332,8 @@
     { "type": "text", "id": "success_heading", "label": "Heading", "default": "Welcome to the shop." },
     { "type": "textarea", "id": "success_text", "label": "Text", "default": "Here is 10% off your first order. It's in your inbox too." },
     { "type": "url", "id": "shop_link", "label": "Shop button link" }
-  ]
+  ],
+  "blocks": [{ "type": "@app" }],
+  "max_blocks": 1
 }
 {% endschema %}
