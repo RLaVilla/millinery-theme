@@ -43,7 +43,7 @@
         "forms_inline_EdNgdY": {
           "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a",
           "settings": {
-            "form_id": "1328",
+            "form_id": "1328124",
             "text_color": "{{ settings.color_palette.foreground }}",
             "button_background_color": "{{ settings.color_palette.foreground }}",
             "button_label_color": "#FFFFFF",
