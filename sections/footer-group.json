@@ -24,7 +24,9 @@
     },
     "mil_signup_popup": {
       "type": "mil-signup-popup",
-      "settings": {}
+      "settings": {
+        "enabled": false
+      }
     }
   },
   "order": [
