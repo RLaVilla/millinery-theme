@@ -81,6 +81,11 @@
         "type": "shopify://apps/apntly/blocks/main-app-embed/17a520a2-4844-483a-826a-11cb5dd0370d",
         "disabled": true,
         "settings": {}
+      },
+      "13768625480086291342": {
+        "type": "shopify://apps/forms/blocks/forms/8744a304-fcb1-4347-b211-bb6b4759a76a",
+        "disabled": false,
+        "settings": {}
       }
     },
     "color_palette": {
