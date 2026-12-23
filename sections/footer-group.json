@@ -14,18 +14,68 @@
     "mil_footer": {
       "type": "mil-footer",
       "settings": {
+        "cta_title": "Come in for a fitting.",
+        "cta_hide_product": true,
+        "cta_label": "Book a fitting",
+        "cta_link": "",
+        "signup_title": "Letters from the shop",
+        "signup_text": "New hats, trunk shows and open fitting days. A few emails a season.",
+        "menu_title_1": "Shop",
+        "menu_1": "main-menu",
+        "menu_title_2": "Help",
+        "menu_2": "footer",
         "address": "Keansburg, NJ",
         "hours": "By appointment only",
+        "phone": "",
         "email": "info@themillineryhatco.com",
         "instagram": "https://www.instagram.com/themillinery",
+        "tiktok": "",
         "facebook": "https://www.facebook.com/share/1BroAGiXV6/",
+        "brand_logo": "ink",
+        "sign_name": "The Millinery",
+        "sign_line": "Made by hand · Keansburg, NJ",
         "margin_top": 0
       }
     },
     "mil_signup_popup": {
       "type": "mil-signup-popup",
+      "blocks": {
+        "forms_inline_EdNgdY": {
+          "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a",
+          "settings": {
+            "form_id": "1328",
+            "text_color": "{{ settings.color_palette.foreground }}",
+            "button_background_color": "{{ settings.color_palette.foreground }}",
+            "button_label_color": "#FFFFFF",
+            "links_color": "{{ settings.color_palette.color1 }}",
+            "errors_color": "#E02229",
+            "text_alignment": "left",
+            "form_alignment": "flex-start",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_right": 0,
+            "padding_left": 0
+          }
+        }
+      },
+      "block_order": [
+        "forms_inline_EdNgdY"
+      ],
       "settings": {
-        "enabled": false
+        "enabled": true,
+        "delay": 10,
+        "snooze_days": 14,
+        "caption": "made by hand",
+        "kicker": "Letters from the studio",
+        "offer": "10% off",
+        "heading": "your first order.",
+        "text": "Join the list for new hats, fitting days and notes from Carly. Add your number to get them by text too. Your code shows right after you sign up.",
+        "button": "Join",
+        "fine_print": "One use per customer on your first online order. Custom hats not included. Unsubscribe anytime.",
+        "code": "WELCOME10",
+        "success_heading": "Welcome to the shop.",
+        "success_text": "Here is 10% off your first order. It's in your inbox too.",
+        "shop_link": ""
       }
     }
   },
