@@ -82,12 +82,12 @@
         "cal_text": "#1f2a33",
         "cal_accent": "#7a2e26",
         "embed": "",
-        "phone": "(657) 767-2894",
+        "phone": "",
         "sticky_bar": true,
         "pad_top": 24,
         "pad_bottom": 120,
         "steps_heading": "How booking works",
-        "steps_note": "Need to change your time? Use the link in your confirmation email, or call or text (657) 767-2894.",
+        "steps_note": "Need to change your time? Use the link in your confirmation email.",
         "format_note": "In person at my studio in Keansburg, NJ.",
         "meta_pixel_id": "1150593774600202"
       }
@@ -201,7 +201,7 @@
           "type": "faq",
           "settings": {
             "question": "Can I reschedule?",
-            "answer": "<p>Yes. Use the link in your confirmation email to pick a new time, or call or text me at (657) 767-2894.</p>"
+            "answer": "<p>Yes. Use the link in your confirmation email to pick a new time.</p>"
           }
         }
       },
@@ -221,7 +221,7 @@
         "show_map": true,
         "show_directions": false,
         "hours": "Fittings | By appointment only",
-        "phone": "(657) 767-2894",
+        "phone": "",
         "faq_heading": "Good to know",
         "cta_label": "Request my fitting",
         "cta_link": "",
