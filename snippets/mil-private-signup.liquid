@@ -1,0 +1,108 @@
+{% doc %}
+  The Millinery Private List signup form.
+  Uses Shopify's customer form, so the email is subscribed to marketing and the
+  customer gets the tag "private-list" (the confirmation email and early-access
+  gate both key off that tag).
+
+  @param {string} form_id - Unique id for this form on the page
+  @param {string} [button] - Button label
+  @param {string} [success_heading] - Heading shown after signup
+  @param {string} [success_text] - Text shown after signup
+  @param {string} [fine_print] - Small print under the field
+  @param {string} [tone] - 'light' (default) or 'dark'
+{% enddoc %}
+
+{%- liquid
+  assign button = button | default: 'Join the private list'
+  assign success_heading = success_heading | default: 'You’re on the list.'
+  assign tone = tone | default: 'light'
+  assign already_on = false
+  if customer and customer.tags contains 'private-list'
+    assign already_on = true
+  endif
+-%}
+
+<div class="mil-pl-form mil-pl-form--{{ tone }}">
+  {%- form 'customer', id: form_id, class: 'mil-pl-form__form' -%}
+    {%- if form.posted_successfully? or already_on -%}
+      <div class="mil-pl-form__done" role="status" tabindex="-1" data-pl-success>
+        <span class="mil-pl-form__check" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="14" height="14"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </span>
+        <div>
+          <p class="mil-pl-form__done-title">{{ success_heading }}</p>
+          {%- if success_text != blank -%}
+            <p class="mil-pl-form__done-text">{{ success_text }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- else -%}
+      <input type="hidden" name="contact[tags]" value="private-list">
+      <input type="hidden" name="contact[accepts_marketing]" value="true">
+      <div class="mil-pl-form__field">
+        <label class="mil-pl-form__label" for="{{ form_id }}-email">Email</label>
+        <input
+          id="{{ form_id }}-email"
+          type="email"
+          name="contact[email]"
+          placeholder="Your email"
+          autocomplete="email"
+          autocapitalize="off"
+          spellcheck="false"
+          required
+          {% if form.errors %}aria-invalid="true" aria-describedby="{{ form_id }}-err"{% endif %}
+        >
+        <button type="submit" class="mil-pl-form__btn">{{ button }}</button>
+      </div>
+      {%- if form.errors -%}
+        <p class="mil-pl-form__err" id="{{ form_id }}-err" data-pl-error>
+          {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+        </p>
+      {%- endif -%}
+      {%- if fine_print != blank -%}
+        <p class="mil-pl-form__fine">{{ fine_print }}</p>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endform -%}
+</div>
+
+  <style>
+    .mil-pl-form { --pl-ink: var(--mil-ink); --pl-paper: var(--mil-paper); --pl-hover: var(--mil-accent); width: 100%; max-width: 520px; }
+    .mil-pl-form--dark { --pl-ink: #ece5d8; --pl-paper: #151515; --pl-hover: #b98a3e; }
+    .mil-pl-form__label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .mil-pl-form__field { display: flex; border: 1px solid var(--pl-ink); }
+    .mil-pl-form__field input {
+      flex: 1; min-width: 0; padding: 16px 16px;
+      border: 0; border-radius: 0; background: transparent; color: var(--pl-ink);
+      font: 400 17px var(--mil-serif);
+    }
+    .mil-pl-form__field input::placeholder { color: color-mix(in srgb, var(--pl-ink) 55%, transparent); }
+    .mil-pl-form__field input:focus { outline: none; background: color-mix(in srgb, var(--pl-ink) 7%, transparent); }
+    .mil-pl-form__btn {
+      flex: none; padding: 0 22px;
+      background: var(--pl-ink); color: var(--pl-paper);
+      border: 0; border-radius: 0; cursor: pointer;
+      font: 400 var(--mil-small) var(--mil-mono); text-transform: uppercase; letter-spacing: 0.12em;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mil-pl-form__btn:hover, .mil-pl-form__btn:focus-visible { background: var(--pl-hover); color: var(--pl-paper); }
+    .mil-pl-form--dark .mil-pl-form__btn:hover { color: #151515; }
+    .mil-pl-form__err { margin: 10px 0 0; font: 400 var(--mil-small) / 1.5 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--pl-hover); }
+    .mil-pl-form__fine { margin: 12px 0 0; font: 400 12px / 1.5 var(--mil-serif); color: color-mix(in srgb, var(--pl-ink) 60%, transparent); }
+    .mil-pl-form__fine a { color: inherit; }
+    .mil-pl-form__done { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px dashed var(--pl-ink); outline: none; }
+    .mil-pl-form__check { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--pl-ink); border-radius: 50%; }
+    .mil-pl-form__done-title { margin: 0; font: italic 500 22px / 1.2 var(--mil-serif); }
+    .mil-pl-form__done-text { margin: 6px 0 0; font: 400 16px / 1.5 var(--mil-serif); }
+    @media (max-width: 520px) {
+      .mil-pl-form__field { flex-direction: column; }
+      .mil-pl-form__btn { padding: 16px 22px; }
+    }
+  </style>
+  <script>
+    // After a signup Shopify reloads the page at the form; bring the message into view.
+    document.addEventListener('DOMContentLoaded', () => {
+      const msg = document.querySelector('[data-pl-success]');
+      if (msg && /customer_posted=true/.test(location.search)) msg.focus({ preventScroll: false });
+    });
+  </script>

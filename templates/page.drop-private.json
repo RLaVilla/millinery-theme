@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "main": {
+      "type": "mil-rugged-grid",
+      "settings": {
+        "kicker": "The Millinery Private List · Private access",
+        "heading": "30 Originals",
+        "columns": 3,
+        "limit": 50,
+        "sold_label": "Sold",
+        "empty_title": "Not open yet",
+        "empty_text": "Private access opens January 14 at 7 PM ET."
+      }
+    }
+  },
+  "order": ["main"]
+}

@@ -1,0 +1,191 @@
+{%- comment -%}
+  Homepage launch banner with built-in scheduling. Each "Banner" block has a
+  show-from and show-until time; the first block whose window contains "now"
+  is shown (checked in the browser, so it switches on time without a publish).
+  A block can carry the Private List signup (tag "private-list") or a button.
+{%- endcomment -%}
+
+{%- liquid
+  assign banners = section.blocks | where: 'type', 'banner'
+-%}
+
+{%- if banners.size > 0 -%}
+  <mil-launch-banner class="mil-lb" style="margin-top: var(--mil-mt); margin-bottom: var(--mil-mb);">
+    {%- for block in banners -%}
+      {%- liquid
+        assign tone = block.settings.tone
+        assign form_id = 'MilLaunch-' | append: block.id
+      -%}
+      <article
+        class="mil-lb__item mil-lb__item--{{ tone }}{% if tone == 'dark' %} mil-rg{% endif %}"
+        data-from="{{ block.settings.show_from | escape }}"
+        data-until="{{ block.settings.show_until | escape }}"
+        {% unless request.design_mode %}hidden{% endunless %}
+        {{ block.shopify_attributes }}
+      >
+        <div class="mil-lb__media">
+          {%- if block.settings.image != blank -%}
+            {{
+              block.settings.image
+              | image_url: width: 1800
+              | image_tag:
+                widths: '600, 900, 1200, 1800',
+                sizes: '(min-width: 900px) 50vw, 100vw',
+                loading: 'lazy',
+                alt: block.settings.image.alt | default: block.settings.title
+            }}
+          {%- endif -%}
+        </div>
+        <div class="mil-lb__body mil-wrap">
+          {%- if block.settings.kicker != blank -%}
+            <span class="mil-lb__kicker">{{ block.settings.kicker }}</span>
+          {%- endif -%}
+          <h2 class="mil-lb__title">{{ block.settings.title }}</h2>
+          {%- if block.settings.text != blank -%}
+            <div class="mil-lb__text">{{ block.settings.text }}</div>
+          {%- endif -%}
+          {%- if block.settings.dates != blank -%}
+            <p class="mil-lb__dates">{{ block.settings.dates }}</p>
+          {%- endif -%}
+          {%- if block.settings.show_signup -%}
+            {%- render 'mil-private-signup',
+              form_id: form_id,
+              tone: tone,
+              button: block.settings.button,
+              success_text: block.settings.success_text,
+              fine_print: block.settings.fine_print
+            -%}
+          {%- endif -%}
+          {%- if block.settings.link_label != blank and block.settings.link != blank -%}
+            <a class="mil-lb__link" href="{{ block.settings.link }}">{{ block.settings.link_label }} &rarr;</a>
+          {%- endif -%}
+        </div>
+      </article>
+    {%- endfor -%}
+  </mil-launch-banner>
+
+  <style>
+    #shopify-section-{{ section.id }} { --mil-mt: calc({{ section.settings.margin_top }}px * var(--mil-space, 1)); --mil-mb: calc({{ section.settings.margin_bottom }}px * var(--mil-space, 1)); }
+    .mil-lb { display: block; }
+    .mil-lb__item { display: grid; grid-template-columns: 1fr 1fr; min-height: min(72vh, 680px); }
+    .mil-lb__item[hidden] { display: none; }
+    .mil-lb__item--light { background: var(--mil-tile); color: var(--mil-ink); }
+    .mil-lb__media { position: relative; overflow: hidden; }
+    .mil-lb__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mil-lb__item--dark .mil-lb__media img { filter: grayscale(0.25) contrast(1.08) brightness(0.9) sepia(0.18); }
+    .mil-lb__body { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 18px; padding-block: clamp(40px, 6vw, 96px); }
+    .mil-lb__kicker { font: 400 var(--mil-small) / 1.4 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.16em; color: var(--mil-accent); }
+    .mil-lb__item--dark .mil-lb__kicker { color: var(--rg-brass); }
+    .mil-lb__title {
+      margin: 0;
+      font: 400 clamp(44px, 6vw, 96px) / 0.92 'Mil Rugged', Impact, 'Arial Narrow', sans-serif;
+      text-transform: uppercase; letter-spacing: 0.01em; text-wrap: balance;
+    }
+    .mil-lb__text { max-width: 42ch; font: italic 500 clamp(20px, 2vw, 26px) / 1.3 var(--mil-serif); }
+    .mil-lb__text p { margin: 0; }
+    .mil-lb__dates { margin: 0; font: 400 var(--mil-small) / 1.6 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.1em; }
+    .mil-lb__item--dark .mil-lb__dates { color: var(--rg-dim); }
+    .mil-lb__link { font: 400 var(--mil-small) var(--mil-mono); text-transform: uppercase; letter-spacing: 0.12em; color: inherit; text-underline-offset: 4px; }
+    @media (max-width: 899px) {
+      .mil-lb__item { grid-template-columns: 1fr; min-height: 0; }
+      .mil-lb__media { aspect-ratio: 4 / 3; }
+    }
+  </style>
+
+  <script>
+    if (!customElements.get('mil-launch-banner')) {
+      customElements.define('mil-launch-banner', class extends HTMLElement {
+        connectedCallback() {
+          if (window.Shopify && window.Shopify.designMode) return; // editor shows every banner
+          this.update();
+          this.timer = setInterval(() => this.update(), 60000);
+        }
+        disconnectedCallback() { clearInterval(this.timer); }
+        update() {
+          const now = Date.now();
+          let shown = false;
+          this.querySelectorAll('.mil-lb__item').forEach((el) => {
+            const from = Date.parse(el.dataset.from || '');
+            const until = Date.parse(el.dataset.until || '');
+            const live = (Number.isNaN(from) || now >= from) && (Number.isNaN(until) || now < until);
+            el.hidden = shown || !live;
+            if (!el.hidden) shown = true;
+          });
+          this.closest('.shopify-section')?.toggleAttribute('hidden', !shown);
+        }
+      });
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Launch banner",
+  "settings": [
+    { "type": "paragraph", "content": "Shows the first banner whose time window contains now. Times use the format 2027-01-10T00:00:00-05:00 (-05:00 is Eastern time). Leave a time empty for no limit." },
+    { "type": "range", "id": "margin_top", "label": "Space above", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "label": "Space below", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "banner",
+      "name": "Banner",
+      "settings": [
+        { "type": "text", "id": "show_from", "label": "Show from", "info": "e.g. 2026-12-26T00:00:00-05:00" },
+        { "type": "text", "id": "show_until", "label": "Show until", "info": "e.g. 2027-01-10T00:00:00-05:00" },
+        {
+          "type": "select",
+          "id": "tone",
+          "label": "Look",
+          "default": "dark",
+          "options": [
+            { "value": "dark", "label": "Dark" },
+            { "value": "light", "label": "Linen" }
+          ]
+        },
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "text", "id": "kicker", "label": "Kicker", "default": "The Millinery Private List" },
+        { "type": "text", "id": "title", "label": "Headline", "default": "Your newest obsession is coming." },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>The anticipation is part of the pleasure.</p>" },
+        { "type": "text", "id": "dates", "label": "Dates line", "default": "Private access Jan 3 · Public Jan 4" },
+        { "type": "checkbox", "id": "show_signup", "label": "Show Private List signup", "default": true },
+        { "type": "text", "id": "button", "label": "Signup button", "default": "Join the private list" },
+        { "type": "text", "id": "success_text", "label": "After signup", "default": "Watch your inbox for your exclusive shopping link." },
+        { "type": "text", "id": "fine_print", "label": "Small print", "default": "You’ll get emails from The Millinery about releases and private access. Unsubscribe anytime." },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Learn more" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Launch banner",
+      "blocks": [
+        {
+          "type": "banner",
+          "settings": {
+            "show_until": "2027-01-10T00:00:00-05:00",
+            "kicker": "The Millinery Signature Fragrance",
+            "title": "Your newest obsession is coming.",
+            "text": "<p>The anticipation is part of the pleasure.</p>",
+            "dates": "Private access Jan 3 · Public Jan 4"
+          }
+        },
+        {
+          "type": "banner",
+          "settings": {
+            "show_from": "2027-01-10T00:00:00-05:00",
+            "show_until": "2027-01-16T00:00:00-05:00",
+            "kicker": "The 30-Belt Drop",
+            "title": "30 Originals. No Reproductions.",
+            "text": "<p>Thirty pieces. No two alike. Never to be made again.</p>",
+            "dates": "Private access Jan 14 · Public Jan 15",
+            "link_label": "See the drop",
+            "link": "/pages/the-30-belt-drop"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

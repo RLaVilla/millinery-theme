@@ -18,6 +18,7 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {%- if template.suffix == 'drop-private' -%}<meta name="robots" content="noindex, nofollow">{%- endif -%}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}

@@ -1,0 +1,42 @@
+{
+  "sections": {
+    "main": {
+      "type": "mil-private-list",
+      "blocks": {
+        "fragrance": {
+          "type": "release",
+          "settings": {
+            "name": "The Signature Fragrance",
+            "note": "Your newest obsession.",
+            "private_date": "Jan 3 · 7 PM ET",
+            "public_date": "Jan 4 · 7 PM ET",
+            "link": ""
+          }
+        },
+        "belts": {
+          "type": "release",
+          "settings": {
+            "name": "30 Originals. No Reproductions.",
+            "note": "Thirty one-of-a-kind belts.",
+            "private_date": "Jan 14 · 7 PM ET",
+            "public_date": "Jan 15 · 10 AM ET",
+            "link": "/pages/the-30-belt-drop"
+          }
+        }
+      },
+      "block_order": ["fragrance", "belts"],
+      "settings": {
+        "caption": "made by hand",
+        "kicker": "The Millinery Private List",
+        "heading": "Join The Millinery Private List.",
+        "text": "<p>First access to our signature fragrance, one-of-a-kind collections and future limited releases. Be the first to shop before the public.</p>",
+        "button": "Join the private list",
+        "fine_print": "You’ll get emails from The Millinery about releases and private access. Unsubscribe anytime.",
+        "success_heading": "You’re on the list.",
+        "success_text": "Be among the first to shop our signature fragrance on January 3 and our 30 one-of-a-kind belts on January 14. Watch your inbox for your exclusive shopping link.",
+        "dates_heading": "Coming up"
+      }
+    }
+  },
+  "order": ["main"]
+}
