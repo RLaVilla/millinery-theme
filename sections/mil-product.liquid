@@ -211,6 +211,9 @@
           {%- endif -%}
         </div>
       {%- endform -%}
+      {%- if product.metafields.custom.shipping_note != blank -%}
+        <p class="mil-pdp__ship-note"><span class="mil-meta">Shipping</span> {{ product.metafields.custom.shipping_note }}</p>
+      {%- endif -%}
       {%- if one_of_one -%}
         <p class="mil-pdp__drop-note" data-mil-sold-note{% if current.available %} hidden{% endif %}>This piece has found its home. Every original is made once and never remade.</p>
       {%- endif -%}
@@ -327,6 +330,8 @@
   .mil-pdp__buy.is-locked .shopify-payment-button { display: none; }
   .mil-pdp__drop-note { margin: 12px 0 0; font: italic 500 17px / 1.4 var(--mil-serif); color: var(--mil-faint); }
   .mil-pdp__drop-note[hidden] { display: none; }
+  .mil-pdp__ship-note { margin: 14px 0 0; padding: 12px 14px; border: 1px dashed var(--mil-rule); font: 400 16px / 1.45 var(--mil-serif); }
+  .mil-pdp__ship-note .mil-meta { margin-right: 6px; color: var(--mil-accent); }
   .mil-pdp__price s { margin-right: 10px; color: var(--mil-faint); }
 
   .mil-pdp__option { margin: 0 0 20px; padding: 0; border: 0; }
