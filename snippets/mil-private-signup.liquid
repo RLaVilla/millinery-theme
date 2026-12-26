@@ -6,7 +6,6 @@
 
   @param {string} form_id - Unique id for this form on the page
   @param {string} [button] - Button label
-  @param {string} [placeholder] - Email field placeholder
   @param {string} [success_heading] - Heading shown after signup
   @param {string} [success_text] - Text shown after signup
   @param {string} [fine_print] - Small print under the field
@@ -15,7 +14,6 @@
 
 {%- liquid
   assign button = button | default: 'Join the private list'
-  assign placeholder = placeholder | default: 'Your email'
   assign success_heading = success_heading | default: 'You’re on the list.'
   assign tone = tone | default: 'light'
   assign already_on = false
@@ -47,7 +45,7 @@
           id="{{ form_id }}-email"
           type="email"
           name="contact[email]"
-          placeholder="{{ placeholder }}"
+          placeholder="Your email"
           autocomplete="email"
           autocapitalize="off"
           spellcheck="false"

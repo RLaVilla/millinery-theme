@@ -28,8 +28,9 @@
         <div class="mil-pl__text">{{ section.settings.text }}</div>
       {%- endif -%}
 
+      {%- assign pl_form_id = 'MilPrivateList-' | append: section.id -%}
       {%- render 'mil-private-signup',
-        form_id: 'MilPrivateList-' | append: section.id,
+        form_id: pl_form_id,
         button: section.settings.button,
         success_heading: section.settings.success_heading,
         success_text: section.settings.success_text,

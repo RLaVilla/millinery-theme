@@ -7,6 +7,31 @@
   assign current = product.selected_or_first_available_variant
   assign form_id = 'MilProduct-' | append: section.id
   assign phone_digits = section.settings.phone | remove: ' ' | remove: '.' | remove: '-' | remove: '(' | remove: ')'
+
+  # Limited drops. Tag "one-of-one": a single piece, shown as "Sold" (never "Sold out",
+  # no restock). Tag "opens-2027-01-14T19:00:00-05:00": can be browsed but not bought before then.
+  assign one_of_one = false
+  if product.tags contains 'one-of-one'
+    assign one_of_one = true
+  endif
+  assign sold_text = 'Sold out'
+  if one_of_one
+    assign sold_text = 'Sold'
+  endif
+  assign opens_at = ''
+  for tag in product.tags
+    if tag contains 'opens-'
+      assign opens_at = tag | remove_first: 'opens-'
+    endif
+  endfor
+  assign not_open = false
+  if opens_at != blank
+    assign now_s = 'now' | date: '%s' | plus: 0
+    assign open_s = opens_at | date: '%s' | plus: 0
+    if open_s > now_s
+      assign not_open = true
+    endif
+  endif
 -%}
 {%- liquid
   # Frame the gallery to the first photo's shape so square shots aren't letterboxed
@@ -75,6 +100,9 @@
         <p class="mil-meta mil-pdp__vendor">{{ product.vendor }}</p>
       {%- endif -%}
       <h1 class="mil-pdp__title">{{ product.title }}</h1>
+      {%- if one_of_one -%}
+        <p class="mil-pdp__edition"><span class="mil-tag">One of one</span> <span>No reproductions. Never remade.</span></p>
+      {%- endif -%}
       {%- liquid
         assign gc_pct = 0
         if product.gift_card? and section.settings.gc_promo_on and section.settings.gc_promo_pct > 0
@@ -164,23 +192,31 @@
           </label>
         {%- endif -%}
 
-        <div class="mil-pdp__buy">
+        <div class="mil-pdp__buy{% if not_open %} is-locked{% endif %}" data-mil-buy>
           <button
             type="submit"
             name="add"
             class="mil-btn mil-pdp__add"
             data-mil-add
-            {% unless current.available %}
+            data-sold-text="{{ sold_text }}"
+            {% if opens_at != blank %}data-opens="{{ opens_at | escape }}"{% endif %}
+            {% unless current.available and not_open == false %}
               disabled
             {% endunless %}
           >
-            {%- if current.available -%}Add to bag{%- else -%}Sold out{%- endif -%}
+            {%- if not_open -%}Not open yet{%- elsif current.available -%}Add to bag{%- else -%}{{ sold_text }}{%- endif -%}
           </button>
           {%- if section.settings.show_dynamic_checkout -%}
             {{ form | payment_button }}
           {%- endif -%}
         </div>
       {%- endform -%}
+      {%- if one_of_one -%}
+        <p class="mil-pdp__drop-note" data-mil-sold-note{% if current.available %} hidden{% endif %}>This piece has found its home. Every original is made once and never remade.</p>
+      {%- endif -%}
+      {%- if opens_at != blank -%}
+        <p class="mil-pdp__drop-note" data-mil-opens-note{% unless not_open %} hidden{% endunless %}>Shopping opens <span data-mil-opens-when>{{ opens_at | date: '%b %-d, %-I:%M %p' }}</span> ET.</p>
+      {%- endif -%}
 
       {%- liquid
         # Hat-only: show the fitting nudge only on products in the hats collection
@@ -286,6 +322,11 @@
   .mil-pdp__vendor { margin: 0 0 8px; color: var(--mil-faint); }
   .mil-pdp__title { margin: 0 0 10px; font: 500 clamp(34px, 4vw, 54px) / 1.05 var(--mil-serif); text-transform: none; letter-spacing: -0.01em; }
   .mil-pdp__price { margin: 0 0 26px; font-size: 14px; }
+  .mil-pdp__edition { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; font: italic 500 17px / 1.3 var(--mil-serif); color: var(--mil-faint); }
+  .mil-pdp__edition .mil-tag { color: var(--mil-accent); font-style: normal; }
+  .mil-pdp__buy.is-locked .shopify-payment-button { display: none; }
+  .mil-pdp__drop-note { margin: 12px 0 0; font: italic 500 17px / 1.4 var(--mil-serif); color: var(--mil-faint); }
+  .mil-pdp__drop-note[hidden] { display: none; }
   .mil-pdp__price s { margin-right: 10px; color: var(--mil-faint); }
 
   .mil-pdp__option { margin: 0 0 20px; padding: 0; border: 0; }
@@ -363,6 +404,29 @@
     const price = root.querySelector('[data-mil-price]');
     const radios = [...root.querySelectorAll('[data-mil-option]')];
 
+    // Drop products tagged opens-<time>: browse-only until then, then unlock without a reload.
+    const opensAt = Date.parse(add?.dataset.opens || '');
+    const notOpen = () => !Number.isNaN(opensAt) && Date.now() < opensAt;
+    if (!Number.isNaN(opensAt)) {
+      const when = root.querySelector('[data-mil-opens-when]');
+      if (when) {
+        when.textContent = new Date(opensAt).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      }
+      const sync = () => {
+        const locked = notOpen();
+        root.querySelector('[data-mil-buy]')?.classList.toggle('is-locked', locked);
+        root.querySelector('[data-mil-opens-note]')?.toggleAttribute('hidden', !locked);
+        if (locked) { add.disabled = true; add.textContent = 'Not open yet'; }
+        else if (add.textContent === 'Not open yet') {
+          const v = variants.find((x) => String(x.id) === String(idInput?.value)) || variants[0];
+          add.disabled = !(v && v.available);
+          add.textContent = v && v.available ? 'Add to bag' : (add.dataset.soldText || 'Sold out');
+        }
+        return locked;
+      };
+      if (sync()) { const t = setInterval(() => { if (!sync()) clearInterval(t); }, 15000); }
+    }
+
     // Give every option box the width of the widest one, measured once the brand font is in
     const evenOut = () => root.querySelectorAll('.mil-pdp__values').forEach((list) => {
       list.classList.remove('is-even');
@@ -406,8 +470,9 @@
         return;
       }
       idInput.value = v.id;
-      add.disabled = !v.available;
-      add.textContent = v.available ? 'Add to bag' : 'Sold out';
+      add.disabled = !v.available || notOpen();
+      add.textContent = notOpen() ? 'Not open yet' : v.available ? 'Add to bag' : (add.dataset.soldText || 'Sold out');
+      root.querySelector('[data-mil-sold-note]')?.toggleAttribute('hidden', v.available);
       const gcPct = +price.dataset.milGcPct || 0;
       price.innerHTML = gcPct
         ? `<s>${money(v.price)}</s><span>${money(v.price - Math.floor((v.price * gcPct) / 100))}</span>`
