@@ -1,0 +1,85 @@
+{%- comment -%}
+  Password page for the private-list windows (Jan 8 and Jan 14 drops).
+  The store is password-locked; Private List members got the password by email.
+  Two ways in: enter the password, or join the list here (tag "private-list"),
+  which sends the confirmation email with the password.
+{%- endcomment -%}
+
+<section class="mil-pa mil-rg">
+  <div class="mil-pa__inner mil-wrap">
+    <p class="mil-pa__brand">{{ shop.name }}</p>
+    {%- if section.settings.kicker != blank -%}
+      <span class="mil-rg__kicker">{{ section.settings.kicker }}</span>
+    {%- endif -%}
+    <h1 class="mil-pa__title mil-rg__display">{{ section.settings.title }}</h1>
+    {%- if section.settings.text != blank -%}
+      <div class="mil-pa__text">{{ section.settings.text }}</div>
+    {%- endif -%}
+
+    <div class="mil-pa__grid">
+      <div class="mil-pa__box">
+        <p class="mil-pa__box-head">{{ section.settings.password_heading }}</p>
+        {%- form 'storefront_password', class: 'mil-pa__form' -%}
+          <div class="mil-pl-form mil-pl-form--dark">
+            <div class="mil-pl-form__field">
+              <label class="mil-pl-form__label" for="MilPaPassword">Password</label>
+              <input id="MilPaPassword" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+              <button type="submit" class="mil-pl-form__btn">Enter</button>
+            </div>
+            {%- if form.errors -%}
+              <p class="mil-pl-form__err">That password isn’t right. Check your private access email.</p>
+            {%- endif -%}
+          </div>
+        {%- endform -%}
+      </div>
+
+      <div class="mil-pa__box">
+        <p class="mil-pa__box-head">{{ section.settings.signup_heading }}</p>
+        {%- render 'mil-private-signup',
+          form_id: 'MilPaSignup',
+          tone: 'dark',
+          button: section.settings.button,
+          success_text: section.settings.success_text,
+          fine_print: section.settings.fine_print
+        -%}
+      </div>
+    </div>
+
+    {%- if section.settings.dates != blank -%}
+      <p class="mil-pa__dates">{{ section.settings.dates }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  body:has(.mil-pa) { background: #151515; }
+  .mil-pa { min-height: 100vh; display: grid; align-items: center; }
+  .mil-pa__inner { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; max-width: 1100px; margin-inline: auto; width: 100%; padding-block: clamp(48px, 8vw, 110px); }
+  .mil-pa__brand { margin: 0 0 clamp(20px, 4vw, 48px); font: 600 18px var(--mil-serif); letter-spacing: 0.22em; text-transform: uppercase; }
+  .mil-pa__title { margin: 0; font-size: clamp(52px, 8vw, 128px); }
+  .mil-pa__text { max-width: 46ch; font: italic 500 clamp(20px, 2.2vw, 26px) / 1.35 var(--mil-serif); }
+  .mil-pa__text p { margin: 0; }
+  .mil-pa__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); width: 100%; margin-top: 18px; }
+  .mil-pa__box { display: grid; gap: 14px; align-content: start; padding: clamp(20px, 2.4vw, 30px); border: 1px solid var(--rg-line); }
+  .mil-pa__box-head { margin: 0; font: 400 var(--mil-small) / 1.5 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--rg-brass); }
+  .mil-pa__dates { margin: 8px 0 0; font: 400 var(--mil-small) / 1.6 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--rg-dim); }
+  @media (max-width: 799px) { .mil-pa__grid { grid-template-columns: 1fr; } }
+</style>
+
+{% schema %}
+{
+  "name": "Private access",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "The Millinery Private List" },
+    { "type": "text", "id": "title", "label": "Headline", "default": "Private access is open." },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Right now, the shop is open only to The Millinery Private List. Use the password from your private access email.</p>" },
+    { "type": "text", "id": "password_heading", "label": "Password box heading", "default": "On the list? Enter your password" },
+    { "type": "text", "id": "signup_heading", "label": "Signup box heading", "default": "Not yet? Join and we’ll email you the password" },
+    { "type": "text", "id": "button", "label": "Signup button", "default": "Join the private list" },
+    { "type": "text", "id": "success_text", "label": "After signup", "default": "Check your inbox for your private access email." },
+    { "type": "text", "id": "fine_print", "label": "Small print", "default": "You’ll get emails from The Millinery about releases and private access. Unsubscribe anytime." },
+    { "type": "text", "id": "dates", "label": "Dates line", "default": "Public release Jan 9 · 10 AM ET" }
+  ],
+  "presets": [{ "name": "Private access" }]
+}
+{% endschema %}
