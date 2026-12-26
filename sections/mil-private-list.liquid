@@ -1,0 +1,174 @@
+{%- comment -%}
+  The Millinery Private List: signup landing page (its own URL for Instagram
+  Stories and the bio link). Signing up tags the customer "private-list".
+  Release blocks list the upcoming drops with their private and public dates.
+{%- endcomment -%}
+
+<section class="mil-section mil-pl" style="margin-top: var(--mil-mt); margin-bottom: var(--mil-mb);">
+  <div class="mil-pl__inner mil-wrap">
+    <div class="mil-pl__photo mil-linen">
+      <figure class="mil-pl__polaroid">
+        {%- if section.settings.image != blank -%}
+          {{- section.settings.image | image_url: width: 900 | image_tag: loading: 'eager', alt: section.settings.image.alt, sizes: '(min-width: 900px) 380px, 70vw' -}}
+        {%- else -%}
+          <img src="{{ 'millinery-email-field-portrait.jpg' | file_url }}" alt="Carly in one of her hats" width="700" height="840">
+        {%- endif -%}
+        {%- if section.settings.caption != blank -%}
+          <figcaption>{{ section.settings.caption }}</figcaption>
+        {%- endif -%}
+      </figure>
+    </div>
+
+    <div class="mil-pl__body">
+      {%- if section.settings.kicker != blank -%}
+        <p class="mil-meta mil-pl__kicker">{{ section.settings.kicker }}</p>
+      {%- endif -%}
+      <h1 class="mil-pl__title">{{ section.settings.heading }}</h1>
+      {%- if section.settings.text != blank -%}
+        <div class="mil-pl__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+
+      {%- render 'mil-private-signup',
+        form_id: 'MilPrivateList-' | append: section.id,
+        button: section.settings.button,
+        success_heading: section.settings.success_heading,
+        success_text: section.settings.success_text,
+        fine_print: section.settings.fine_print
+      -%}
+
+      {%- assign releases = section.blocks | where: 'type', 'release' -%}
+      {%- if releases.size > 0 -%}
+        <div class="mil-pl__ledger">
+          {%- if section.settings.dates_heading != blank -%}
+            <p class="mil-meta mil-pl__ledger-head">{{ section.settings.dates_heading }}</p>
+          {%- endif -%}
+          <ol class="mil-pl__releases">
+            {%- for block in releases -%}
+              <li class="mil-pl__release" {{ block.shopify_attributes }}>
+                <span class="mil-pl__no mil-meta">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                <div class="mil-pl__release-main">
+                  {%- if block.settings.link != blank -%}
+                    <a class="mil-pl__release-name" href="{{ block.settings.link }}">{{ block.settings.name }}</a>
+                  {%- else -%}
+                    <span class="mil-pl__release-name">{{ block.settings.name }}</span>
+                  {%- endif -%}
+                  {%- if block.settings.note != blank -%}
+                    <span class="mil-pl__release-note">{{ block.settings.note }}</span>
+                  {%- endif -%}
+                </div>
+                <dl class="mil-pl__when">
+                  {%- if block.settings.private_date != blank -%}
+                    <div><dt class="mil-meta">Private list</dt><dd>{{ block.settings.private_date }}</dd></div>
+                  {%- endif -%}
+                  {%- if block.settings.public_date != blank -%}
+                    <div><dt class="mil-meta">Public</dt><dd>{{ block.settings.public_date }}</dd></div>
+                  {%- endif -%}
+                </dl>
+              </li>
+            {%- endfor -%}
+          </ol>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #shopify-section-{{ section.id }} { --mil-mt: calc({{ section.settings.margin_top }}px * var(--mil-space, 1)); --mil-mb: calc({{ section.settings.margin_bottom }}px * var(--mil-space, 1)); }
+  .mil-pl__inner {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-block: clamp(40px, 7vw, 110px);
+  }
+  .mil-pl__photo { display: grid; place-items: center; padding: clamp(36px, 5vw, 64px) clamp(24px, 4vw, 56px); }
+  .mil-pl__polaroid {
+    width: min(380px, 100%);
+    margin: 0; padding: 12px 12px 0;
+    background: #fbf8f2;
+    box-shadow: 0 14px 30px rgba(31, 42, 51, 0.18), 0 1px 2px rgba(31, 42, 51, 0.2);
+    transform: rotate(-2.5deg);
+  }
+  .mil-pl__polaroid img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 6; object-fit: cover; mix-blend-mode: normal; }
+  .mil-pl__polaroid figcaption { padding: 14px 4px 18px; text-align: center; font: italic 500 20px / 1.2 var(--mil-serif); }
+
+  .mil-pl__kicker { margin: 0 0 16px; color: var(--mil-accent); }
+  .mil-pl__title {
+    margin: 0 0 18px;
+    font: 400 clamp(46px, 6.4vw, 88px) / 0.92 'Mil Rugged', Impact, 'Arial Narrow', sans-serif;
+    text-transform: uppercase; letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+  .mil-pl__text { max-width: 46ch; margin: 0 0 28px; font: 400 19px / 1.55 var(--mil-serif); }
+  .mil-pl__text p { margin: 0 0 0.6em; }
+
+  .mil-pl__ledger { margin-top: clamp(36px, 4vw, 52px); max-width: 560px; }
+  .mil-pl__ledger-head { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; color: var(--mil-faint); }
+  .mil-pl__ledger-head::after { content: ''; flex: 1; border-top: 1px solid var(--mil-rule); }
+  .mil-pl__releases { list-style: none; margin: 0; padding: 0; }
+  .mil-pl__release {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--mil-rule);
+  }
+  .mil-pl__no { color: var(--mil-faint); }
+  .mil-pl__release-name { font: italic 500 22px / 1.2 var(--mil-serif); color: inherit; text-decoration: none; }
+  a.mil-pl__release-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  a.mil-pl__release-name:hover { color: var(--mil-accent); }
+  .mil-pl__release-note { display: block; margin-top: 4px; font: 400 15px / 1.45 var(--mil-serif); color: var(--mil-faint); }
+  .mil-pl__when { display: grid; gap: 4px; margin: 0; text-align: right; }
+  .mil-pl__when div { display: flex; gap: 10px; justify-content: flex-end; align-items: baseline; }
+  .mil-pl__when dt { color: var(--mil-faint); }
+  .mil-pl__when dd { margin: 0; font: 400 var(--mil-small) / 1.5 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+
+  @media (max-width: 899px) {
+    .mil-pl__inner { grid-template-columns: 1fr; }
+    .mil-pl__photo { order: 2; }
+    .mil-pl__polaroid { width: min(280px, 70%); }
+    .mil-pl__release { grid-template-columns: 28px minmax(0, 1fr); }
+    .mil-pl__when { grid-column: 2; text-align: left; }
+    .mil-pl__when div { justify-content: flex-start; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Private list signup",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Leave empty for the portrait of Carly." },
+    { "type": "text", "id": "caption", "label": "Photo caption", "default": "made by hand" },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "The Millinery Private List" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Join The Millinery Private List." },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>First access to our signature fragrance, one-of-a-kind collections and future limited releases. Be the first to shop before the public.</p>" },
+    { "type": "text", "id": "button", "label": "Button", "default": "Join the private list" },
+    { "type": "text", "id": "fine_print", "label": "Small print", "default": "You’ll get emails from The Millinery about releases and private access. Unsubscribe anytime." },
+    { "type": "header", "content": "After signup" },
+    { "type": "text", "id": "success_heading", "label": "Heading", "default": "You’re on the list." },
+    { "type": "text", "id": "success_text", "label": "Text", "default": "Watch your inbox for your exclusive shopping link." },
+    { "type": "header", "content": "Release dates" },
+    { "type": "text", "id": "dates_heading", "label": "Heading", "default": "Coming up" },
+    { "type": "range", "id": "margin_top", "label": "Space above", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "label": "Space below", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "release",
+      "name": "Release",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "The Signature Fragrance" },
+        { "type": "text", "id": "note", "label": "Note" },
+        { "type": "text", "id": "private_date", "label": "Private list date", "default": "Jan 8 · 7 PM ET" },
+        { "type": "text", "id": "public_date", "label": "Public date", "default": "Jan 9 · 10 AM ET" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Its coming-soon page, once it's live." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Private list signup", "blocks": [{ "type": "release" }] }]
+}
+{% endschema %}

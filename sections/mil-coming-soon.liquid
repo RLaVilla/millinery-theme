@@ -1,0 +1,326 @@
+{%- comment -%}
+  Coming-soon page for a release (the 30-belt drop, the signature fragrance).
+  Dark editorial poster: photo or video, big headline, the release dates, a live
+  countdown to private access and the Private List signup (tag "private-list").
+
+  The countdown and its stage (coming soon / private access open / public) run
+  from the two date-time settings, in the shopper's browser.
+{%- endcomment -%}
+
+{%- liquid
+  assign form_id = 'MilSoon-' | append: section.id
+  assign has_media = false
+  if section.settings.video != blank or section.settings.image != blank
+    assign has_media = true
+  endif
+-%}
+
+<section
+  class="mil-soon mil-rg{% unless has_media %} mil-soon--plain{% endunless %}"
+  style="margin-top: var(--mil-mt); margin-bottom: var(--mil-mb);"
+>
+  <div class="mil-soon__media" style="--soon-focus: {{ section.settings.focus }}; --soon-shade: {{ section.settings.shade | divided_by: 100.0 }};">
+    {%- if section.settings.video != blank -%}
+      {{
+        section.settings.video
+        | video_tag:
+          autoplay: true,
+          loop: true,
+          muted: true,
+          playsinline: true,
+          controls: false,
+          preload: 'metadata',
+          image_size: '1600x'
+      }}
+    {%- elsif section.settings.image != blank -%}
+      {{
+        section.settings.image
+        | image_url: width: 2400
+        | image_tag:
+          widths: '800, 1200, 1600, 2000, 2400',
+          sizes: '100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: section.settings.image.alt | default: section.settings.title
+      }}
+    {%- endif -%}
+  </div>
+
+  <div class="mil-soon__inner mil-wrap">
+    <div class="mil-soon__head">
+      {%- if section.settings.kicker != blank -%}
+        <span class="mil-rg__kicker">{{ section.settings.kicker }}</span>
+      {%- endif -%}
+      <h1 class="mil-soon__title mil-rg__display">{{ section.settings.title }}</h1>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="mil-soon__sub">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="mil-soon__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+    </div>
+
+    <mil-countdown
+      class="mil-soon__card"
+      data-private="{{ section.settings.private_at | escape }}"
+      data-public="{{ section.settings.public_at | escape }}"
+    >
+      <dl class="mil-soon__dates">
+        {%- if section.settings.private_label != blank -%}
+          <div class="mil-soon__date" data-step="private">
+            <dt>Private list</dt>
+            <dd>{{ section.settings.private_label }}</dd>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.public_label != blank -%}
+          <div class="mil-soon__date" data-step="public">
+            <dt>Public release</dt>
+            <dd>{{ section.settings.public_label }}</dd>
+          </div>
+        {%- endif -%}
+      </dl>
+
+      {%- if section.settings.private_at != blank and section.settings.show_countdown -%}
+        <div class="mil-soon__clock" data-clock hidden>
+          <p class="mil-soon__clock-label" data-clock-label>{{ section.settings.countdown_label }}</p>
+          <div class="mil-soon__units" role="timer" aria-live="off">
+            <span><b data-unit="d">00</b><small>Days</small></span>
+            <span><b data-unit="h">00</b><small>Hrs</small></span>
+            <span><b data-unit="m">00</b><small>Min</small></span>
+            <span><b data-unit="s">00</b><small>Sec</small></span>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="mil-soon__stage" data-stage="soon">
+        {%- if section.settings.signup_heading != blank -%}
+          <p class="mil-soon__signup-head">{{ section.settings.signup_heading }}</p>
+        {%- endif -%}
+        {%- render 'mil-private-signup',
+          form_id: form_id,
+          tone: 'dark',
+          button: section.settings.button,
+          success_heading: section.settings.success_heading,
+          success_text: section.settings.success_text,
+          fine_print: section.settings.fine_print
+        -%}
+      </div>
+
+      <div class="mil-soon__stage" data-stage="private" hidden>
+        <p class="mil-soon__signup-head">{{ section.settings.private_open_text }}</p>
+        {%- if section.settings.shop_link != blank -%}
+          <a class="mil-rg__btn" href="{{ section.settings.shop_link }}">{{ section.settings.shop_label }} &rarr;</a>
+        {%- endif -%}
+      </div>
+
+      <div class="mil-soon__stage" data-stage="public" hidden>
+        <p class="mil-soon__signup-head">{{ section.settings.public_open_text }}</p>
+        {%- if section.settings.shop_link != blank -%}
+          <a class="mil-rg__btn" href="{{ section.settings.shop_link }}">{{ section.settings.shop_label }} &rarr;</a>
+        {%- endif -%}
+      </div>
+    </mil-countdown>
+  </div>
+
+  {%- assign lines = section.blocks | where: 'type', 'line' -%}
+  {%- if lines.size > 0 -%}
+    <ul class="mil-soon__lines mil-wrap">
+      {%- for block in lines -%}
+        <li {{ block.shopify_attributes }}>
+          <span class="mil-soon__line-no">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          <span class="mil-soon__line-title mil-rg__display">{{ block.settings.title }}</span>
+          {%- if block.settings.text != blank -%}<span class="mil-soon__line-text">{{ block.settings.text }}</span>{%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</section>
+
+<style>
+  #shopify-section-{{ section.id }} { --mil-mt: calc({{ section.settings.margin_top }}px * var(--mil-space, 1)); --mil-mb: calc({{ section.settings.margin_bottom }}px * var(--mil-space, 1)); }
+  .mil-soon { display: grid; overflow: hidden; isolation: isolate; }
+  .mil-soon__media { grid-area: 1 / 1; position: relative; z-index: 0; min-height: min(100vh, 980px); }
+  .mil-soon__media img,
+  .mil-soon__media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--soon-focus, center); filter: grayscale(0.25) contrast(1.08) brightness(0.92) sepia(0.18); }
+  .mil-soon__media::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(10, 10, 10, calc(var(--soon-shade) + 0.3)) 0%, rgba(10, 10, 10, var(--soon-shade)) 55%, rgba(10, 10, 10, calc(var(--soon-shade) - 0.1)) 100%),
+      linear-gradient(0deg, rgba(10, 10, 10, 0.8) 0%, transparent 50%);
+  }
+  .mil-soon--plain .mil-soon__media { min-height: 0; }
+  .mil-soon--plain .mil-soon__media::after { display: none; }
+
+  .mil-soon__inner {
+    grid-area: 1 / 1; z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: end;
+    padding-block: clamp(64px, 9vw, 140px) clamp(40px, 6vw, 90px);
+  }
+  .mil-soon__head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .mil-soon__title { margin: 0; font-size: clamp(56px, 8.4vw, 150px); text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35); text-wrap: balance; }
+  .mil-soon__sub { margin: 0; font: italic 500 clamp(24px, 2.8vw, 36px) / 1.15 var(--mil-serif); }
+  .mil-soon__text { max-width: 44ch; font: 400 19px / 1.55 var(--mil-serif); color: var(--rg-dim); }
+  .mil-soon__text p { margin: 0 0 0.6em; }
+
+  .mil-soon__card {
+    display: block;
+    padding: clamp(22px, 2.6vw, 34px);
+    background: rgba(21, 21, 21, 0.78);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    outline: 1px solid var(--rg-line);
+    outline-offset: -8px;
+    box-shadow: inset 0 0 0 1px rgba(236, 229, 216, 0.28);
+  }
+  .mil-soon__dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0 0 22px; border-bottom: 1px solid var(--rg-line); }
+  .mil-soon__date { padding: 0 0 16px; }
+  .mil-soon__date + .mil-soon__date { padding-left: 18px; border-left: 1px solid var(--rg-line); }
+  .mil-soon__date dt { font: 400 var(--mil-small) / 1.4 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--rg-brass); }
+  .mil-soon__date dd { margin: 6px 0 0; font: 400 clamp(22px, 2.2vw, 28px) / 1 var(--rg-display); letter-spacing: 0.05em; text-transform: uppercase; }
+  .mil-soon__date.is-past dd { color: var(--rg-dim); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  .mil-soon__clock { margin: 0 0 22px; }
+  .mil-soon__clock-label { margin: 0 0 10px; font: 400 var(--mil-small) / 1.4 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--rg-dim); }
+  .mil-soon__units { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mil-soon__units span { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border: 1px solid var(--rg-line); }
+  .mil-soon__units b { font: 400 clamp(32px, 3.4vw, 46px) / 1 var(--rg-display); font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
+  .mil-soon__units small { font: 400 10px / 1 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--rg-dim); }
+
+  .mil-soon__stage { display: grid; gap: 14px; justify-items: start; }
+  .mil-soon__stage[hidden] { display: none; }
+  .mil-soon__signup-head { margin: 0; font: italic 500 21px / 1.35 var(--mil-serif); }
+
+  .mil-soon__lines {
+    grid-area: 2 / 1;
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin: 0; padding-block: clamp(36px, 5vw, 64px); list-style: none;
+    border-top: 1px solid var(--rg-line);
+  }
+  .mil-soon__lines li { display: grid; gap: 8px; align-content: start; padding: 4px 24px 4px 0; }
+  .mil-soon__lines li + li { padding-left: 24px; border-left: 1px solid var(--rg-line); }
+  .mil-soon__line-no { font: 400 var(--mil-small) var(--mil-mono); letter-spacing: 0.14em; color: var(--rg-brass); }
+  .mil-soon__line-title { font-size: clamp(26px, 2.6vw, 36px); }
+  .mil-soon__line-text { font: 400 17px / 1.5 var(--mil-serif); color: var(--rg-dim); }
+
+  @media (max-width: 899px) {
+    .mil-soon__media { min-height: 62vh; }
+    .mil-soon__inner { grid-template-columns: 1fr; padding-block: clamp(150px, 40vw, 260px) 32px; }
+    .mil-soon__lines li, .mil-soon__lines li + li { padding: 18px 0; border-left: 0; border-top: 1px solid var(--rg-line); }
+    .mil-soon__lines li:first-child { border-top: 0; }
+  }
+</style>
+
+<script>
+  if (!customElements.get('mil-countdown')) {
+    customElements.define('mil-countdown', class extends HTMLElement {
+      connectedCallback() {
+        this.privateAt = Date.parse(this.dataset.private || '');
+        this.publicAt = Date.parse(this.dataset.public || '');
+        this.clock = this.querySelector('[data-clock]');
+        this.units = {};
+        this.querySelectorAll('[data-unit]').forEach((el) => { this.units[el.dataset.unit] = el; });
+        // Keep the signup showing (not the shop link) after someone signs up here.
+        this.justSigned = !!this.querySelector('[data-pl-success]') && /customer_posted=true/.test(location.search);
+        this.tick();
+        if (!Number.isNaN(this.privateAt)) this.timer = setInterval(() => this.tick(), 1000);
+      }
+      disconnectedCallback() { clearInterval(this.timer); }
+      stage(now) {
+        if (!Number.isNaN(this.publicAt) && now >= this.publicAt) return 'public';
+        if (!Number.isNaN(this.privateAt) && now >= this.privateAt) return 'private';
+        return 'soon';
+      }
+      tick() {
+        const now = Date.now();
+        const stage = this.justSigned ? 'soon' : this.stage(now);
+        this.querySelectorAll('[data-stage]').forEach((el) => {
+          if (el.classList.contains('mil-soon__stage')) el.hidden = el.dataset.stage !== stage;
+        });
+        const realStage = this.stage(now);
+        this.querySelector('[data-step="private"]')?.classList.toggle('is-past', realStage !== 'soon');
+        this.querySelector('[data-step="public"]')?.classList.toggle('is-past', realStage === 'public');
+
+        if (!this.clock) return;
+        const target = realStage === 'soon' ? this.privateAt : realStage === 'private' ? this.publicAt : NaN;
+        if (Number.isNaN(target)) { this.clock.hidden = true; clearInterval(this.timer); return; }
+        if (realStage === 'private') {
+          const label = this.clock.querySelector('[data-clock-label]');
+          if (label) label.textContent = 'Public release in';
+        }
+        this.clock.hidden = false;
+        let s = Math.max(0, Math.floor((target - now) / 1000));
+        const d = Math.floor(s / 86400); s -= d * 86400;
+        const h = Math.floor(s / 3600); s -= h * 3600;
+        const m = Math.floor(s / 60); s -= m * 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        this.units.d.textContent = pad(d);
+        this.units.h.textContent = pad(h);
+        this.units.m.textContent = pad(m);
+        this.units.s.textContent = pad(s);
+      }
+    });
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Coming soon",
+  "settings": [
+    { "type": "video", "id": "video", "label": "Video", "info": "Plays muted on loop. Used instead of the photo when both are set." },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    {
+      "type": "select",
+      "id": "focus",
+      "label": "Photo focus",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" },
+        { "value": "top", "label": "Top" },
+        { "value": "bottom", "label": "Bottom" }
+      ]
+    },
+    { "type": "range", "id": "shade", "label": "Darken photo", "min": 10, "max": 80, "step": 5, "unit": "%", "default": 40 },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "The 30-Belt Drop" },
+    { "type": "text", "id": "title", "label": "Headline", "default": "30 Originals. No Reproductions." },
+    { "type": "text", "id": "subtitle", "label": "Subheading", "default": "Thirty pieces. No two alike. Never to be made again." },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Some things are never meant to be made twice.</p>" },
+    { "type": "header", "content": "Dates" },
+    { "type": "text", "id": "private_label", "label": "Private list date (shown)", "default": "Jan 14 · 7 PM ET" },
+    { "type": "text", "id": "public_label", "label": "Public release date (shown)", "default": "Jan 15 · 10 AM ET" },
+    { "type": "text", "id": "private_at", "label": "Private access opens at", "default": "2027-01-14T19:00:00-05:00", "info": "For the countdown. Format 2027-01-14T19:00:00-05:00 (-05:00 is Eastern time)." },
+    { "type": "text", "id": "public_at", "label": "Public release at", "default": "2027-01-15T10:00:00-05:00" },
+    { "type": "checkbox", "id": "show_countdown", "label": "Show countdown", "default": true },
+    { "type": "text", "id": "countdown_label", "label": "Countdown label", "default": "Private access opens in" },
+    { "type": "header", "content": "Signup" },
+    { "type": "text", "id": "signup_heading", "label": "Above the form", "default": "Join The Millinery Private List for early access." },
+    { "type": "text", "id": "button", "label": "Button", "default": "Join the private list" },
+    { "type": "text", "id": "fine_print", "label": "Small print", "default": "You’ll get emails from The Millinery about releases and private access. Unsubscribe anytime." },
+    { "type": "text", "id": "success_heading", "label": "After signup: heading", "default": "You’re on the list." },
+    { "type": "text", "id": "success_text", "label": "After signup: text", "default": "Watch your inbox for your exclusive shopping link." },
+    { "type": "header", "content": "Once it opens" },
+    { "type": "text", "id": "private_open_text", "label": "During private access", "default": "Private access is open. Check your inbox for your shopping link." },
+    { "type": "text", "id": "public_open_text", "label": "After public release", "default": "The remaining originals are now available." },
+    { "type": "text", "id": "shop_label", "label": "Shop button", "default": "Shop the collection" },
+    { "type": "url", "id": "shop_link", "label": "Shop button link", "info": "Leave empty until the collection is ready." },
+    { "type": "range", "id": "margin_top", "label": "Space above", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "label": "Space below", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "line",
+      "name": "Detail",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "One of one" },
+        { "type": "text", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Coming soon" }]
+}
+{% endschema %}

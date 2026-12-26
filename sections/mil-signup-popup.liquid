@@ -11,6 +11,10 @@
   if customer and customer.accepts_marketing
     assign show_popup = false
   endif
+  # Launch pages have their own Private List signup (early access, not the 10% offer)
+  if template.suffix == 'private-list' or template.suffix contains 'coming-soon'
+    assign show_popup = false
+  endif
   if request.design_mode
     assign show_popup = section.settings.enabled
   endif

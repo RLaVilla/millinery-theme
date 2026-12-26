@@ -1,0 +1,32 @@
+{
+  "sections": {
+    "main": {
+      "type": "mil-coming-soon",
+      "blocks": {
+        "numbered": { "type": "line", "settings": { "title": "01/30 – 30/30", "text": "Each belt has its own number and its own design." } },
+        "one": { "type": "line", "settings": { "title": "One of one", "text": "One available unit of every piece." } },
+        "never": { "type": "line", "settings": { "title": "Never remade", "text": "Some things are never meant to be made twice." } }
+      },
+      "block_order": ["numbered", "one", "never"],
+      "settings": {
+        "kicker": "The 30-Belt Drop",
+        "title": "30 Originals. No Reproductions.",
+        "subtitle": "Thirty pieces. No two alike. Never to be made again.",
+        "text": "<p>Private access January 14. Public release January 15, subject to availability.</p>",
+        "private_label": "Jan 14 · 7 PM ET",
+        "public_label": "Jan 15 · 10 AM ET",
+        "private_at": "2027-01-14T19:00:00-05:00",
+        "public_at": "2027-01-15T10:00:00-05:00",
+        "show_countdown": true,
+        "countdown_label": "Private access opens in",
+        "signup_heading": "Join The Millinery Private List to shop before the public.",
+        "button": "Join the private list",
+        "private_open_text": "Private access is open. Check your inbox for your shopping link.",
+        "public_open_text": "The remaining originals are now available.",
+        "shop_label": "Shop the originals",
+        "shop_link": ""
+      }
+    }
+  },
+  "order": ["main"]
+}
