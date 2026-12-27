@@ -169,7 +169,7 @@
         "image": "shopify://shop_images/Chopper_Corner.jpg",
         "focus": "center",
         "shade": 40,
-        "kicker": "Handmade \u00b7 New",
+        "kicker": "Handmade · New",
         "title": "Handmade Vintage Leather Belts",
         "text": "<p>Made by Carly and Joe, and personalized with engraving.</p>",
         "btn1_label": "Shop the belts",
@@ -187,7 +187,7 @@
           "type": "spec",
           "settings": {
             "label": "Material",
-            "value": "Fur felt \u00b7 Milan straw \u00b7 sisal \u00b7 raffia"
+            "value": "Fur felt · Milan straw · sisal · raffia"
           }
         },
         "s2": {
@@ -208,7 +208,7 @@
           "type": "spec",
           "settings": {
             "label": "Finishing",
-            "value": "Ribbon \u00b7 leather hatband \u00b7 hat chain"
+            "value": "Ribbon · leather hatband · hat chain"
           }
         },
         "s5": {
@@ -229,7 +229,7 @@
       "settings": {
         "image": "shopify://shop_images/BF61F5CE-8EC9-49EF-B68B-53B2C6B74912.jpg",
         "flip": true,
-        "tag": "Custom \u00b7 By appointment",
+        "tag": "Custom · By appointment",
         "title": "A hat made just for you.",
         "use_page_content": false,
         "text": "<p>Book a consultation at the studio. We take your measurements and choose the material, silhouette and details together.</p>",
@@ -238,14 +238,60 @@
         "cta1_link": "",
         "cta2_label": "",
         "cta2_link": "shopify://collections/all",
-        "note": "Custom hats from $695 \u00b7 Pickup date confirmed at your fitting",
+        "note": "Custom hats from $695 · Pickup date confirmed at your fitting",
         "pad_top": 0,
         "pad_bottom": 120
       }
+    },
+    "launch_banner": {
+      "type": "mil-launch-banner",
+      "blocks": {
+        "fragrance": {
+          "type": "banner",
+          "settings": {
+            "show_from": "2026-12-27T19:00:00-05:00",
+            "show_until": "2027-01-10T00:00:00-05:00",
+            "tone": "dark",
+            "image": "shopify://shop_images/millinery-fragrance-bottle-tile.jpg",
+            "kicker": "The Millinery Signature Fragrance",
+            "title": "Your newest obsession is coming.",
+            "text": "<p>The anticipation is part of the pleasure.</p>",
+            "dates": "Private access Jan 3 · 7 PM ET · Public Jan 4 · 7 PM ET",
+            "show_signup": true,
+            "button": "Join the private list",
+            "success_text": "Watch your inbox for your exclusive shopping link.",
+            "link_label": "Discover the fragrance",
+            "link": "/pages/signature-fragrance"
+          }
+        },
+        "belts": {
+          "type": "banner",
+          "settings": {
+            "show_from": "2027-01-10T00:00:00-05:00",
+            "show_until": "2027-01-16T00:00:00-05:00",
+            "tone": "dark",
+            "kicker": "The 30-Belt Drop",
+            "title": "30 Originals. No Reproductions.",
+            "text": "<p>Thirty pieces. No two alike. Never to be made again.</p>",
+            "dates": "Private access Jan 14 · 7 PM ET · Public Jan 15 · 10 AM ET",
+            "show_signup": true,
+            "button": "Join the private list",
+            "success_text": "Watch your inbox for your exclusive shopping link.",
+            "link_label": "See the drop",
+            "link": "/pages/the-30-belt-drop"
+          }
+        }
+      },
+      "block_order": [
+        "fragrance",
+        "belts"
+      ],
+      "settings": {}
     }
   },
   "order": [
     "hero",
+    "launch_banner",
     "process",
     "press",
     "current",
