@@ -10,7 +10,7 @@
             "note": "Your newest obsession.",
             "private_date": "Jan 3 · 7 PM ET",
             "public_date": "Jan 4 · 7 PM ET",
-            "link": ""
+            "link": "/pages/signature-fragrance"
           }
         },
         "belts": {
@@ -24,7 +24,10 @@
           }
         }
       },
-      "block_order": ["fragrance", "belts"],
+      "block_order": [
+        "fragrance",
+        "belts"
+      ],
       "settings": {
         "caption": "made by hand",
         "kicker": "The Millinery Private List",
@@ -38,5 +41,7 @@
       }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
