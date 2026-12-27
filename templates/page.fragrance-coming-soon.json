@@ -20,7 +20,10 @@
         "private_open_text": "Private access is open. Check your inbox for your shopping link.",
         "public_open_text": "Now available. Orders are expected to begin shipping January 11, pending packaging arrival.",
         "shop_label": "Shop the fragrance",
-        "shop_link": ""
+        "shop_link": "/products/the-millinery-signature-fragrance",
+        "product_handle": "the-millinery-signature-fragrance",
+        "sold_out_text": "Sold out. Thank you.",
+        "sold_out_label": "View the fragrance"
       },
       "blocks": {
         "unisex": {

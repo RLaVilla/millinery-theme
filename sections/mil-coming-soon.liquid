@@ -64,6 +64,7 @@
       class="mil-soon__card"
       data-private="{{ section.settings.private_at | escape }}"
       data-public="{{ section.settings.public_at | escape }}"
+      data-handle="{{ section.settings.product_handle | escape }}"
     >
       <dl class="mil-soon__dates">
         {%- if section.settings.private_label != blank -%}
@@ -106,11 +107,9 @@
         -%}
       </div>
 
+      {%- comment -%} No shop link here: during private access the link only goes out by email. {%- endcomment -%}
       <div class="mil-soon__stage" data-stage="private" hidden>
         <p class="mil-soon__signup-head">{{ section.settings.private_open_text }}</p>
-        {%- if section.settings.shop_link != blank -%}
-          <a class="mil-rg__btn" href="{{ section.settings.shop_link }}">{{ section.settings.shop_label }} &rarr;</a>
-        {%- endif -%}
       </div>
 
       <div class="mil-soon__stage" data-stage="public" hidden>
@@ -119,6 +118,15 @@
           <a class="mil-rg__btn" href="{{ section.settings.shop_link }}">{{ section.settings.shop_label }} &rarr;</a>
         {%- endif -%}
       </div>
+
+      {%- if section.settings.product_handle != blank -%}
+        <div class="mil-soon__stage" data-stage="soldout" hidden>
+          <p class="mil-soon__signup-head">{{ section.settings.sold_out_text }}</p>
+          {%- if section.settings.shop_link != blank -%}
+            <a class="mil-rg__btn" href="{{ section.settings.shop_link }}">{{ section.settings.sold_out_label }} &rarr;</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
     </mil-countdown>
   </div>
 
@@ -225,10 +233,25 @@
         this.querySelectorAll('[data-unit]').forEach((el) => { this.units[el.dataset.unit] = el; });
         // Keep the signup showing (not the shop link) after someone signs up here.
         this.justSigned = !!this.querySelector('[data-pl-success]') && /customer_posted=true/.test(location.search);
+        this.soldOut = false;
         this.tick();
         if (!Number.isNaN(this.privateAt)) this.timer = setInterval(() => this.tick(), 1000);
+        this.checkStock();
+        if (this.dataset.handle) this.stockTimer = setInterval(() => this.checkStock(), 60000);
       }
-      disconnectedCallback() { clearInterval(this.timer); }
+      disconnectedCallback() { clearInterval(this.timer); clearInterval(this.stockTimer); }
+      // Once the product is open, swap to the sold-out message when nothing is left.
+      async checkStock() {
+        const handle = this.dataset.handle;
+        if (!handle || this.stage(Date.now()) === 'soon') return;
+        try {
+          const res = await fetch(`/products/${encodeURIComponent(handle)}.js`, { headers: { Accept: 'application/json' } });
+          if (!res.ok) return;
+          const product = await res.json();
+          this.soldOut = product.available === false;
+          this.tick();
+        } catch (e) { /* keep the current stage */ }
+      }
       stage(now) {
         if (!Number.isNaN(this.publicAt) && now >= this.publicAt) return 'public';
         if (!Number.isNaN(this.privateAt) && now >= this.privateAt) return 'private';
@@ -236,7 +259,8 @@
       }
       tick() {
         const now = Date.now();
-        const stage = this.justSigned ? 'soon' : this.stage(now);
+        let stage = this.justSigned ? 'soon' : this.stage(now);
+        if (stage !== 'soon' && this.soldOut && this.querySelector('[data-stage="soldout"]')) stage = 'soldout';
         this.querySelectorAll('[data-stage]').forEach((el) => {
           if (el.classList.contains('mil-soon__stage')) el.hidden = el.dataset.stage !== stage;
         });
@@ -245,6 +269,7 @@
         this.querySelector('[data-step="public"]')?.classList.toggle('is-past', realStage === 'public');
 
         if (!this.clock) return;
+        if (this.soldOut && stage === 'soldout') { this.clock.hidden = true; return; }
         const target = realStage === 'soon' ? this.privateAt : realStage === 'private' ? this.publicAt : NaN;
         if (Number.isNaN(target)) { this.clock.hidden = true; clearInterval(this.timer); return; }
         if (realStage === 'private') {
@@ -307,7 +332,11 @@
     { "type": "text", "id": "private_open_text", "label": "During private access", "default": "Private access is open. Check your inbox for your shopping link." },
     { "type": "text", "id": "public_open_text", "label": "After public release", "default": "The remaining originals are now available." },
     { "type": "text", "id": "shop_label", "label": "Shop button", "default": "Shop the collection" },
-    { "type": "url", "id": "shop_link", "label": "Shop button link", "info": "Leave empty until the collection is ready." },
+    { "type": "url", "id": "shop_link", "label": "Shop button link", "info": "Shown after public release only. During private access the link goes out by email." },
+    { "type": "header", "content": "Sold out" },
+    { "type": "text", "id": "product_handle", "label": "Product handle", "info": "e.g. the-millinery-signature-fragrance. When set, the page shows the sold-out message once the product has no stock left." },
+    { "type": "text", "id": "sold_out_text", "label": "Sold-out message", "default": "Sold out. Thank you." },
+    { "type": "text", "id": "sold_out_label", "label": "Sold-out button", "default": "View the piece" },
     { "type": "range", "id": "margin_top", "label": "Space above", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 0 },
     { "type": "range", "id": "margin_bottom", "label": "Space below", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 0 }
   ],

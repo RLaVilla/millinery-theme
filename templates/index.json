@@ -250,7 +250,7 @@
           "type": "banner",
           "settings": {
             "show_from": "2026-12-27T19:00:00-05:00",
-            "show_until": "2027-01-10T00:00:00-05:00",
+            "show_until": "2027-01-03T19:00:00-05:00",
             "tone": "dark",
             "image": "shopify://shop_images/millinery-fragrance-bottle-tile.jpg",
             "kicker": "The Millinery Signature Fragrance",
@@ -280,10 +280,52 @@
             "link_label": "See the drop",
             "link": "/pages/the-30-belt-drop"
           }
+        },
+        "fragrance_private": {
+          "type": "banner",
+          "settings": {
+            "tone": "dark",
+            "image": "shopify://shop_images/millinery-fragrance-bottle-tile.jpg",
+            "kicker": "The Millinery Signature Fragrance",
+            "show_from": "2027-01-03T19:00:00-05:00",
+            "show_until": "2027-01-04T19:00:00-05:00",
+            "title": "Private access is open.",
+            "text": "<p>The Private List can shop the fragrance now. Check your inbox for your link.</p>",
+            "dates": "Public release Jan 4 · 7 PM ET",
+            "show_signup": true,
+            "button": "Join the private list",
+            "success_text": "You’re on the list for every release.",
+            "link_label": "Discover the fragrance",
+            "link": "/pages/signature-fragrance",
+            "product_handle": "the-millinery-signature-fragrance",
+            "sold_out_text": "<p>Sold out to the Private List. Thank you.</p>",
+            "sold_out_label": "Discover the fragrance"
+          }
+        },
+        "fragrance_public": {
+          "type": "banner",
+          "settings": {
+            "tone": "dark",
+            "image": "shopify://shop_images/millinery-fragrance-bottle-tile.jpg",
+            "kicker": "The Millinery Signature Fragrance",
+            "show_from": "2027-01-04T19:00:00-05:00",
+            "show_until": "2027-01-10T00:00:00-05:00",
+            "title": "Your newest obsession.",
+            "text": "<p>Unisex. 30 ml. Twenty bottles.</p>",
+            "dates": "Now available · Orders expected to ship from Jan 11",
+            "show_signup": false,
+            "link_label": "Shop the fragrance",
+            "link": "/products/the-millinery-signature-fragrance",
+            "product_handle": "the-millinery-signature-fragrance",
+            "sold_out_text": "<p>Sold out. Thank you.</p>",
+            "sold_out_label": "Sold out"
+          }
         }
       },
       "block_order": [
         "fragrance",
+        "fragrance_private",
+        "fragrance_public",
         "belts"
       ],
       "settings": {}
