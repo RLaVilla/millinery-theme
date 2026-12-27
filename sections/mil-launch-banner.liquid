@@ -20,6 +20,7 @@
         class="mil-lb__item mil-lb__item--{{ tone }}{% if tone == 'dark' %} mil-rg{% endif %}"
         data-from="{{ block.settings.show_from | escape }}"
         data-until="{{ block.settings.show_until | escape }}"
+        data-handle="{{ block.settings.product_handle | escape }}"
         {% unless request.design_mode %}hidden{% endunless %}
         {{ block.shopify_attributes }}
       >
@@ -42,7 +43,10 @@
           {%- endif -%}
           <h2 class="mil-lb__title">{{ block.settings.title }}</h2>
           {%- if block.settings.text != blank -%}
-            <div class="mil-lb__text">{{ block.settings.text }}</div>
+            <div class="mil-lb__text" data-lb-text>{{ block.settings.text }}</div>
+          {%- endif -%}
+          {%- if block.settings.product_handle != blank and block.settings.sold_out_text != blank -%}
+            <div class="mil-lb__text" data-lb-sold hidden>{{ block.settings.sold_out_text }}</div>
           {%- endif -%}
           {%- if block.settings.dates != blank -%}
             <p class="mil-lb__dates">{{ block.settings.dates }}</p>
@@ -57,7 +61,7 @@
             -%}
           {%- endif -%}
           {%- if block.settings.link_label != blank and block.settings.link != blank -%}
-            <a class="mil-lb__link" href="{{ block.settings.link }}">{{ block.settings.link_label }} &rarr;</a>
+            <a class="mil-lb__link" href="{{ block.settings.link }}"><span data-lb-label data-sold-label="{{ block.settings.sold_out_label | escape }}">{{ block.settings.link_label }}</span> &rarr;</a>
           {%- endif -%}
         </div>
       </article>
@@ -83,6 +87,7 @@
     }
     .mil-lb__text { max-width: 42ch; font: italic 500 clamp(20px, 2vw, 26px) / 1.3 var(--mil-serif); }
     .mil-lb__text p { margin: 0; }
+    .mil-lb__text[hidden] { display: none; }
     .mil-lb__dates { margin: 0; font: 400 var(--mil-small) / 1.6 var(--mil-mono); text-transform: uppercase; letter-spacing: 0.1em; }
     .mil-lb__item--dark .mil-lb__dates { color: var(--rg-dim); }
     .mil-lb__link { font: 400 var(--mil-small) var(--mil-mono); text-transform: uppercase; letter-spacing: 0.12em; color: inherit; text-underline-offset: 4px; }
@@ -101,6 +106,24 @@
           this.timer = setInterval(() => this.update(), 60000);
         }
         disconnectedCallback() { clearInterval(this.timer); }
+        // A banner tied to a product switches to its sold-out text once nothing is left.
+        async checkStock(el) {
+          const handle = el.dataset.handle;
+          if (!handle) return;
+          try {
+            const res = await fetch(`/products/${encodeURIComponent(handle)}.js`, { headers: { Accept: 'application/json' } });
+            if (!res.ok) return;
+            const soldOut = (await res.json()).available === false;
+            const sold = el.querySelector('[data-lb-sold]');
+            const text = el.querySelector('[data-lb-text]');
+            if (sold) { sold.hidden = !soldOut; if (text) text.hidden = soldOut; }
+            const label = el.querySelector('[data-lb-label]');
+            if (label && label.dataset.soldLabel) {
+              label.dataset.label = label.dataset.label || label.textContent;
+              label.textContent = soldOut ? label.dataset.soldLabel : label.dataset.label;
+            }
+          } catch (e) { /* leave the banner as it is */ }
+        }
         update() {
           const now = Date.now();
           let shown = false;
@@ -109,7 +132,7 @@
             const until = Date.parse(el.dataset.until || '');
             const live = (Number.isNaN(from) || now >= from) && (Number.isNaN(until) || now < until);
             el.hidden = shown || !live;
-            if (!el.hidden) shown = true;
+            if (!el.hidden) { shown = true; this.checkStock(el); }
           });
           this.closest('.shopify-section')?.toggleAttribute('hidden', !shown);
         }
@@ -153,7 +176,11 @@
         { "type": "text", "id": "success_text", "label": "After signup", "default": "Watch your inbox for your exclusive shopping link." },
         { "type": "text", "id": "fine_print", "label": "Small print", "default": "You’ll get emails from The Millinery about releases and private access. Unsubscribe anytime." },
         { "type": "text", "id": "link_label", "label": "Link label", "default": "Learn more" },
-        { "type": "url", "id": "link", "label": "Link" }
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "header", "content": "Sold out" },
+        { "type": "text", "id": "product_handle", "label": "Product handle", "info": "When set, the banner switches to the sold-out text once this product has no stock left." },
+        { "type": "richtext", "id": "sold_out_text", "label": "Sold-out text" },
+        { "type": "text", "id": "sold_out_label", "label": "Sold-out link label", "default": "Sold out" }
       ]
     }
   ],
