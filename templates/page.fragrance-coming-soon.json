@@ -21,8 +21,46 @@
         "public_open_text": "Now available. Orders are expected to begin shipping January 11, pending packaging arrival.",
         "shop_label": "Shop the fragrance",
         "shop_link": ""
-      }
+      },
+      "blocks": {
+        "unisex": {
+          "type": "line",
+          "settings": {
+            "title": "Unisex",
+            "text": "A little masculine. A little feminine. Entirely intoxicating."
+          }
+        },
+        "size": {
+          "type": "line",
+          "settings": {
+            "title": "30 ml · $95",
+            "text": ""
+          }
+        },
+        "count": {
+          "type": "line",
+          "settings": {
+            "title": "20 bottles",
+            "text": "Limited to twenty bottles."
+          }
+        },
+        "ships": {
+          "type": "line",
+          "settings": {
+            "title": "Ships Jan 11",
+            "text": "Orders are expected to begin shipping January 11, pending packaging arrival."
+          }
+        }
+      },
+      "block_order": [
+        "unisex",
+        "size",
+        "count",
+        "ships"
+      ]
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
