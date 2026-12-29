@@ -133,13 +133,19 @@
     <ul class="mil-header__panel-list" role="list">
       {%- for link in menu.links -%}
         <li>
-          <a href="{{ link.url }}" class="mil-header__panel-link{% if link.active %} is-active{% endif %}">{{ link.title }}</a>
           {%- if link.links.size > 0 -%}
-            <ul class="mil-header__panel-sub" role="list">
+            {%- capture sub_id -%}MilSub-{{ section.id }}-{{ forloop.index }}{%- endcapture -%}
+            <div class="mil-header__panel-row">
+              <a href="{{ link.url }}" class="mil-header__panel-link{% if link.active %} is-active{% endif %}">{{ link.title }}</a>
+              <button type="button" class="mil-header__panel-plus" data-mil-sub-toggle aria-expanded="false" aria-controls="{{ sub_id }}" aria-label="Show {{ link.title | escape }}"></button>
+            </div>
+            <ul class="mil-header__panel-sub" id="{{ sub_id }}" role="list" hidden>
               {%- for child in link.links -%}
                 <li><a href="{{ child.url }}">{{ child.title }}</a></li>
               {%- endfor -%}
             </ul>
+          {%- else -%}
+            <a href="{{ link.url }}" class="mil-header__panel-link{% if link.active %} is-active{% endif %}">{{ link.title }}</a>
           {%- endif -%}
         </li>
       {%- else -%}
@@ -365,6 +371,14 @@
   .mil-header__panel-link.is-active { color: var(--mil-accent); }
   .mil-header__panel-sub { margin: -6px 0 12px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .mil-header__panel-sub a { color: var(--mil-faint); text-decoration: none; font-size: 17px; }
+  .mil-header__panel-sub[hidden] { display: none; }
+  .mil-header__panel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mil-header__panel-row .mil-header__panel-link { flex: 1; min-width: 0; }
+  .mil-header__panel-plus { position: relative; flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: inherit; cursor: pointer; }
+  .mil-header__panel-plus::before,
+  .mil-header__panel-plus::after { content: ''; position: absolute; top: 50%; left: 50%; width: 18px; height: 1.5px; margin: -0.75px 0 0 -9px; background: currentColor; transition: transform 0.2s; }
+  .mil-header__panel-plus::after { transform: rotate(90deg); }
+  .mil-header__panel-plus[aria-expanded='true']::after { transform: rotate(0deg); }
   .mil-header__panel-book { width: 100%; margin-top: 28px; }
   .mil-header__panel-search form { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
   .mil-header__panel-search input[type="search"] { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; padding: 4px 0; font: 500 30px / 1.1 var(--mil-serif); -webkit-appearance: none; appearance: none; border-radius: 0; }
@@ -488,6 +502,15 @@
       document.body.classList.toggle('mil-menu-open', open);
     };
     toggle?.addEventListener('click', () => setMenu(panel.hidden));
+    panel?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mil-sub-toggle]');
+      if (!btn) return;
+      const sub = document.getElementById(btn.getAttribute('aria-controls'));
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', btn.getAttribute('aria-label').replace(open ? /^Show/ : /^Hide/, open ? 'Hide' : 'Show'));
+      if (sub) sub.hidden = !open;
+    });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel && !panel.hidden) { setMenu(false); toggle.focus(); } });
     window.matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
 
