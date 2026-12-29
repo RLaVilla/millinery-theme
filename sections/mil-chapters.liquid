@@ -226,6 +226,7 @@
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
       padding-inline: var(--mil-gutter);
+      scroll-padding-inline: var(--mil-gutter);
     }
     .mil-feat__thumb { scroll-snap-align: start; grid-template-columns: 56px minmax(0, 1fr); }
     .mil-feat__thumb-title { font-size: 16px; }
@@ -260,8 +261,9 @@
       // Keep the active thumbnail visible in its own row only; never scroll the page
       const row = thumbs[cur].parentElement;
       if (row && row.scrollWidth > row.clientWidth) {
-        const t = thumbs[cur];
-        const left = t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2;
+        // Line the thumbnail up with the page margin, where the row snaps anyway
+        const pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+        const left = thumbs[cur].getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - pad;
         row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
       }
     };
