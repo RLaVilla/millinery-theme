@@ -68,6 +68,8 @@
   }
   /* Product shots on white sit into the linen */
   .mil-linen img { mix-blend-mode: multiply; }
+  /* Under a picture the linen weave is plain colour: multiply would print the weave through the hat as a grid */
+  .mil-linen:has(img) { background-image: none; }
 
   body {
     font-family: var(--mil-serif);
