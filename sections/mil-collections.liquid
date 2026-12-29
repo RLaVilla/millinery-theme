@@ -75,22 +75,14 @@
     transition: transform 0.9s ease;
   }
   .mil-ctile__media img { mix-blend-mode: normal; }
-  /* Show the whole picture: hat cutouts sit on the linen, other shapes over a blurred copy */
-  .mil-ctile__media--product img.mil-ctile__img {
+  /* Show the whole picture on the linen: hat cutouts lose their white box, tall art keeps its edges */
+  .mil-ctile__media--whole img.mil-ctile__img {
     inset: 6%;
     width: 88%;
     height: 88%;
     object-fit: contain;
     mix-blend-mode: multiply;
   }
-  .mil-ctile__media--whole img.mil-ctile__img { object-fit: contain; }
-  .mil-ctile__media--whole img.mil-ctile__bg {
-    object-fit: cover;
-    filter: blur(18px) saturate(1.1);
-    transform: scale(1.2);
-    opacity: 0.85;
-  }
-  .mil-ctile:hover .mil-ctile__media--whole img.mil-ctile__bg { transform: scale(1.2); }
   .mil-ctile__ph { fill: var(--mil-faint); opacity: 0.25; }
   .mil-ctile:hover .mil-ctile__media img { transform: scale(1.04); }
   .mil-ctile__meta {
