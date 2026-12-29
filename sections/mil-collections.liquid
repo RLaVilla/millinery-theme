@@ -24,7 +24,7 @@
     {%- if section.blocks.size > 0 -%}
       {%- for block in section.blocks -%}
         {%- assign c = block.settings.collection -%}
-        {%- if c != blank -%}
+        {%- if c != blank and c.products.first != blank -%}
           <li {{ block.shopify_attributes }}>
             {%- render 'mil-collection-tile', c: c, image: block.settings.image, label: block.settings.label -%}
           </li>
@@ -33,7 +33,7 @@
     {%- else -%}
       {%- assign shown = 0 -%}
       {%- for c in collections -%}
-        {%- if c.handle == 'all' or c.handle == 'frontpage' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
+        {%- if c.handle == 'all' or c.handle == 'frontpage' or c.products_count == 0 or c.products.first == blank -%}{%- continue -%}{%- endif -%}
         {%- if shown >= limit -%}{%- break -%}{%- endif -%}
         {%- assign shown = shown | plus: 1 -%}
         <li>{%- render 'mil-collection-tile', c: c -%}</li>
