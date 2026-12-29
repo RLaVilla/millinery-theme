@@ -1,0 +1,185 @@
+{% comment %}
+  The Millinery — "Meet the founder". A letter from the founder: big serif
+  name, title in small caps, a photo or film that stays in view while the
+  letter scrolls, a drop cap on the opening line, a pull quote, and a
+  handwritten-style sign-off.
+{% endcomment %}
+<div class="mil-founder mil-section mil-wrap">
+  <header class="mil-founder__head">
+    {%- if section.settings.tag != blank -%}
+      <span class="mil-tag mil-founder__tag">{{ section.settings.tag }}</span>
+    {%- endif -%}
+    <h1 class="mil-founder__title">{{ section.settings.title | default: page.title }}</h1>
+    {%- if section.settings.name != blank or section.settings.role != blank -%}
+      <p class="mil-founder__byline">
+        {%- if section.settings.name != blank -%}<span class="mil-founder__name">{{ section.settings.name }}</span>{%- endif -%}
+        {%- if section.settings.role != blank -%}<span class="mil-founder__role mil-meta">{{ section.settings.role }}</span>{%- endif -%}
+      </p>
+    {%- endif -%}
+  </header>
+
+  <div class="mil-founder__body">
+    <div class="mil-founder__media-col">
+      <figure class="mil-founder__media mil-linen">
+        {%- if section.settings.video != blank -%}
+          {{
+            section.settings.video
+            | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '1400x'
+          }}
+        {%- elsif section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 1600
+            | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 900px) 42vw, 100vw', loading: 'eager', fetchpriority: 'high', alt: section.settings.name
+          }}
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'mil-founder__ph' }}
+        {%- endif -%}
+      </figure>
+      {%- if section.settings.caption != blank -%}
+        <p class="mil-founder__caption mil-meta">{{ section.settings.caption }}</p>
+      {%- endif -%}
+    </div>
+
+    <article class="mil-founder__letter">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'text' -%}
+            <div class="mil-founder__text{% if forloop.first %} is-first{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+          {%- when 'quote' -%}
+            <blockquote class="mil-founder__quote" {{ block.shopify_attributes }}>{{ block.settings.text }}</blockquote>
+        {%- endcase -%}
+      {%- endfor -%}
+
+      {%- if section.settings.signoff != blank or section.settings.signature != blank -%}
+        <footer class="mil-founder__sign">
+          {%- if section.settings.signoff != blank -%}<span class="mil-founder__signoff">{{ section.settings.signoff }}</span>{%- endif -%}
+          {%- if section.settings.signature != blank -%}<span class="mil-founder__signature">{{ section.settings.signature }}</span>{%- endif -%}
+        </footer>
+      {%- endif -%}
+
+      <div class="mil-founder__ctas">
+        {%- if section.settings.cta1_label != blank -%}
+          <a class="mil-btn" href="{{ section.settings.cta1_link | default: '/pages/book-a-fitting' }}">{{ section.settings.cta1_label }}</a>
+        {%- endif -%}
+        {%- if section.settings.cta2_label != blank -%}
+          <a class="mil-btn mil-btn--ghost" href="{{ section.settings.cta2_link | default: '/collections/all' }}">{{ section.settings.cta2_label }}</a>
+        {%- endif -%}
+      </div>
+    </article>
+  </div>
+</div>
+
+<style>
+  #shopify-section-{{ section.id }} { --mil-pt: calc({{ section.settings.pad_top }}px * var(--mil-space, 1)); --mil-pb: calc({{ section.settings.pad_bottom }}px * var(--mil-space, 1)); }
+  .mil-founder { padding-block: var(--mil-pt) var(--mil-pb); }
+
+  .mil-founder__head {
+    padding-bottom: clamp(24px, 3.5vw, 44px);
+    margin-bottom: clamp(32px, 5vw, 72px);
+    border-bottom: 1px solid var(--mil-rule);
+  }
+  .mil-founder__tag { color: var(--mil-accent); }
+  .mil-founder__title {
+    margin: 18px 0 0;
+    font: 500 clamp(48px, 8.5vw, 132px) / 0.92 var(--mil-serif);
+    letter-spacing: -0.02em;
+  }
+  .mil-founder__byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 18px;
+    margin: clamp(16px, 2vw, 24px) 0 0;
+  }
+  .mil-founder__name { font: italic 500 clamp(24px, 2.6vw, 34px) / 1.1 var(--mil-serif); }
+  .mil-founder__role { color: var(--mil-faint); letter-spacing: 0.12em; text-transform: uppercase; }
+
+  .mil-founder__body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 112px);
+    align-items: start;
+  }
+  .mil-founder__media-col { position: sticky; top: 96px; }
+  .mil-founder__media { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; }
+  .mil-founder__media img,
+  .mil-founder__media video,
+  .mil-founder__ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mil-founder__media img { mix-blend-mode: normal; }
+  .mil-founder__ph { fill: var(--mil-faint); opacity: 0.25; }
+  .mil-founder__caption { margin: 12px 0 0; color: var(--mil-faint); }
+
+  .mil-founder__letter { max-width: 600px; }
+  .mil-founder__text { font-size: 19px; line-height: 1.7; color: color-mix(in srgb, var(--mil-ink) 86%, transparent); }
+  .mil-founder__text p { margin: 0 0 1.1em; }
+  .mil-founder__text.is-first p:first-child { font-size: 22px; line-height: 1.55; color: var(--mil-ink); }
+  .mil-founder__text.is-first p:first-child::first-letter {
+    float: left;
+    margin: 0.06em 0.1em 0 0;
+    font: 500 4.1em / 0.8 var(--mil-serif);
+    color: var(--mil-accent);
+  }
+
+  .mil-founder__quote {
+    margin: clamp(32px, 4vw, 52px) 0 clamp(28px, 3.5vw, 44px);
+    padding: clamp(22px, 2.6vw, 32px) 0;
+    border-block: 3px double var(--mil-ink);
+    font: italic 500 clamp(28px, 3.2vw, 42px) / 1.15 var(--mil-serif);
+    letter-spacing: -0.01em;
+  }
+  .mil-founder__quote p { margin: 0; }
+  .mil-founder__quote p + p { margin-top: 0.3em; }
+
+  .mil-founder__sign { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .mil-founder__signoff { font: italic 400 19px / 1.4 var(--mil-serif); color: var(--mil-faint); }
+  .mil-founder__signature { font: italic 500 clamp(34px, 3.6vw, 48px) / 1 var(--mil-serif); color: var(--mil-accent); }
+
+  .mil-founder__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(32px, 4vw, 48px); }
+
+  @media (max-width: 899px) {
+    .mil-founder__body { grid-template-columns: 1fr; }
+    .mil-founder__media-col { position: static; }
+    .mil-founder__media { aspect-ratio: 4 / 4.4; }
+    .mil-founder__text { font-size: 18px; }
+    .mil-founder__text.is-first p:first-child { font-size: 20px; }
+    .mil-founder__ctas .mil-btn { flex: 1; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Millinery founder letter",
+  "max_blocks": 20,
+  "settings": [
+    { "type": "text", "id": "tag", "label": "Tag", "default": "Who we are" },
+    { "type": "text", "id": "title", "label": "Headline", "default": "Meet the founder" },
+    { "type": "text", "id": "name", "label": "Name", "default": "Carly LaManna" },
+    { "type": "text", "id": "role", "label": "Title", "default": "Founder & Creative Director" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "video", "id": "video", "label": "Video (plays silently on loop)", "info": "Overrides the photo." },
+    { "type": "text", "id": "caption", "label": "Photo caption" },
+    { "type": "text", "id": "signoff", "label": "Sign-off", "default": "With love," },
+    { "type": "text", "id": "signature", "label": "Signature", "default": "Carly LaManna" },
+    { "type": "text", "id": "cta1_label", "label": "Primary button", "default": "Reserve a fitting" },
+    { "type": "url", "id": "cta1_link", "label": "Primary button link" },
+    { "type": "text", "id": "cta2_label", "label": "Secondary button", "default": "Shop the collection" },
+    { "type": "url", "id": "cta2_link", "label": "Secondary button link" },
+    { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 32 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom spacing", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 120 }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Paragraphs",
+      "settings": [{ "type": "richtext", "id": "text", "label": "Text", "default": "<p>Write a paragraph here.</p>" }]
+    },
+    {
+      "type": "quote",
+      "name": "Pull quote",
+      "settings": [{ "type": "richtext", "id": "text", "label": "Quote", "default": "<p>A line worth remembering.</p>" }]
+    }
+  ],
+  "presets": [{ "name": "Millinery founder letter" }]
+}
+{% endschema %}

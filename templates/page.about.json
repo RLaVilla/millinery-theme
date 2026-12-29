@@ -10,22 +10,47 @@
 {
   "sections": {
     "story": {
-      "type": "mil-fitting",
+      "type": "mil-founder",
+      "blocks": {
+        "letter": {
+          "type": "text",
+          "settings": {
+            "text": "<p>A creative by nature and an entrepreneur at heart, Carly LaManna founded The Millinery with a deep appreciation for craftsmanship, individuality and the romance of a bygone era.</p><p>Her love for hats began in childhood, when her mother would dress her in carefully coordinated outfits, complete with matching hats. That appreciation followed her into adulthood, where hats became a signature part of her personal style.</p><p>At eight years old, her grandmother, Sylvia, taught her how to sew, unknowingly laying the foundation for what would one day become her own brand.</p><p>With an educational background in fashion merchandising and over 16 years in the beauty industry, Carly has always been drawn to the art of personal expression. Her curiosity for hat-making eventually led her to shadow experienced milliners in Williamsburg, Brooklyn, and Manhattan Beach, California, immersing herself in the traditional techniques of the craft.</p><p>Committed to lifelong learning and preserving the art of millinery, Carly will continue her education in France in July 2027, studying under world-renowned milliner Tracy Chaplin during an intensive five-day workshop.</p><p>What began as a lifelong love for hats has evolved into an independent accessories and lifestyle brand rooted in traditional craftsmanship, timeless design and individuality.</p><p>Drawing inspiration from her Italian heritage, European travels, vintage fashion and architecture, Carly approaches each collection as an opportunity to tell a story.</p><p>Beyond her work as a designer, Carly is a wife, stepmother and passionate advocate for female entrepreneurship, philanthropy and giving back to her community.</p><p>Her vision for The Millinery extends far beyond fashion. It is about preserving artistry, celebrating individuality and creating pieces that become part of someone’s story.</p>"
+          }
+        },
+        "quote": {
+          "type": "quote",
+          "settings": {
+            "text": "<p>It’s not just about what you wear.</p><p>It’s about how it makes you feel.</p>"
+          }
+        },
+        "welcome": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Welcome to The Millinery, the world I have been creating.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "letter",
+        "quote",
+        "welcome"
+      ],
       "settings": {
+        "tag": "Who we are",
+        "title": "Meet the founder",
+        "name": "Carly LaManna",
+        "role": "Founder & Creative Director",
         "image": "shopify://shop_images/580A3703.jpg",
         "video": "shopify://files/videos/millinery-our-story.mp4",
-        "flip": true,
-        "tag": "Our story",
-        "title": "Who we are",
-        "use_page_content": true,
-        "text": "<p>Carly’s story goes here — how she started making hats, and what goes into every one.</p>",
-        "card_title": "",
+        "caption": "",
+        "signoff": "With love,",
+        "signature": "Carly LaManna",
         "cta1_label": "Reserve a fitting",
         "cta1_link": "",
         "cta2_label": "Shop the collection",
         "cta2_link": "shopify://collections/western-romance-fall-winter-2026",
-        "note": "",
-        "pad_top": 24,
+        "pad_top": 32,
         "pad_bottom": 120
       }
     },
