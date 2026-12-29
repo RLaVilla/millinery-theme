@@ -13,23 +13,20 @@
   assign fit = 'cover'
   if pic == blank
     assign pic = c.products.first.featured_media.preview_image
-    comment
-      A product shot (a hat cut out on white) is shown whole, sitting on the linen
-    endcomment
-    assign fit = 'product'
-  elsif pic.aspect_ratio < 0.74 or pic.aspect_ratio > 0.86
-    comment
-      A photo that isn't 4:5 is shown whole over a soft, blurred copy of itself, so nothing is cut off
-    endcomment
+    assign fit = 'whole'
+  elsif pic.aspect_ratio < 0.74
+    assign fit = 'whole'
+  elsif pic.aspect_ratio > 0.86 and pic.aspect_ratio < 1.2
     assign fit = 'whole'
   endif
+  comment
+    'whole': hat cutouts on white and tall art are shown in full, sitting on the linen.
+    4:5-ish photos and wide scenes still fill the tile.
+  endcomment
 -%}
 <a class="mil-ctile" href="{{ c.url }}">
   <span class="mil-ctile__media mil-linen mil-ctile__media--{{ fit }}">
     {%- if pic -%}
-      {%- if fit == 'whole' -%}
-        {{ pic | image_url: width: 200 | image_tag: class: 'mil-ctile__bg', loading: 'lazy', alt: '', aria-hidden: 'true' }}
-      {%- endif -%}
       {{ pic | image_url: width: 1000 | image_tag: widths: '400, 600, 800, 1000', sizes: '(min-width: 900px) 30vw, 50vw', loading: 'lazy', alt: c.title, class: 'mil-ctile__img' }}
     {%- else -%}
       {{ 'collection-1' | placeholder_svg_tag: 'mil-ctile__ph' }}
