@@ -174,8 +174,18 @@
           if section.settings.size_collection != blank and size_handles contains size_key
             assign is_sized_good = true
           endif
+          comment
+            A product that already has a Size option (like the croc belt's 27 - 31) is sized by that option, so skip the box
+          endcomment
+          assign has_size_option = false
+          for opt in product.options_with_values
+            assign opt_name = opt.name | downcase
+            if opt_name == 'size'
+              assign has_size_option = true
+            endif
+          endfor
         -%}
-        {%- if is_sized_good -%}
+        {%- if is_sized_good and has_size_option == false -%}
           <label class="mil-pdp__sizebox">
             <span class="mil-meta">{{ section.settings.size_label }}</span>
             <input
