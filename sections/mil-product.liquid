@@ -225,7 +225,15 @@
         {%- comment -%} Shipping and returns line under Add to bag. A product with its own shipping note (like a pre-order) skips the ship-time part. {%- endcomment -%}
         <ul class="mil-pdp__trust">
           {%- if section.settings.trust_ship != blank and product.metafields.custom.shipping_note == blank -%}<li>{{ section.settings.trust_ship }}</li>{%- endif -%}
-          {%- if section.settings.trust_free != blank -%}<li>{{ section.settings.trust_free }}</li>{%- endif -%}
+          {%- liquid
+            assign skip_key = ',' | append: product.handle | append: ','
+            assign skip_list = section.settings.trust_free_skip | remove: ' ' | prepend: ',' | append: ','
+            assign show_free = true
+            if section.settings.trust_free == blank or skip_list contains skip_key
+              assign show_free = false
+            endif
+          -%}
+          {%- if show_free -%}<li>{{ section.settings.trust_free }}</li>{%- endif -%}
           {%- if section.settings.trust_returns != blank -%}<li><a href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">{{ section.settings.trust_returns }}</a></li>{%- endif -%}
         </ul>
       {%- endif -%}
@@ -639,6 +647,7 @@
     { "type": "checkbox", "id": "trust_on", "label": "Show line under Add to bag", "default": true },
     { "type": "text", "id": "trust_ship", "label": "Ship time", "default": "Ships next business day", "info": "Hidden on products that have their own shipping note." },
     { "type": "text", "id": "trust_free", "label": "Shipping offer", "default": "Free shipping over $50" },
+    { "type": "text", "id": "trust_free_skip", "label": "Hide shipping offer on these products", "default": "the-nantucket, the-secret-garden", "info": "Product handles, separated by commas. For products on a different shipping rate." },
     { "type": "text", "id": "trust_returns", "label": "Returns (links to the return policy)", "default": "30-day returns" },
     { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 16 },
     { "type": "range", "id": "pad_bottom", "label": "Bottom spacing", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 120 }
