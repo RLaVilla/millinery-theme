@@ -268,6 +268,22 @@
           {%- endif -%}
         </div>
       {%- endform -%}
+      {%- if section.settings.trust_on and product.gift_card? == false -%}
+        {%- comment -%} Shipping and returns line under Add to bag. A product with its own shipping note (like a pre-order) skips the ship-time part. {%- endcomment -%}
+        <ul class="mil-pdp__trust">
+          {%- if section.settings.trust_ship != blank and product.metafields.custom.shipping_note == blank -%}<li>{{ section.settings.trust_ship }}</li>{%- endif -%}
+          {%- liquid
+            assign skip_key = ',' | append: product.handle | append: ','
+            assign skip_list = section.settings.trust_free_skip | remove: ' ' | prepend: ',' | append: ','
+            assign show_free = true
+            if section.settings.trust_free == blank or skip_list contains skip_key
+              assign show_free = false
+            endif
+          -%}
+          {%- if show_free -%}<li>{{ section.settings.trust_free }}</li>{%- endif -%}
+          {%- if section.settings.trust_returns != blank -%}<li><a href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">{{ section.settings.trust_returns }}</a></li>{%- endif -%}
+        </ul>
+      {%- endif -%}
       {%- if product.metafields.custom.shipping_note != blank -%}
         <p class="mil-pdp__ship-note"><span class="mil-meta">Shipping</span> {{ product.metafields.custom.shipping_note }}</p>
       {%- endif -%}
@@ -412,6 +428,10 @@
   .mil-pdp__buy.is-locked .shopify-payment-button { display: none; }
   .mil-pdp__drop-note { margin: 12px 0 0; font: italic 500 17px / 1.4 var(--mil-serif); color: var(--mil-faint); }
   .mil-pdp__drop-note[hidden] { display: none; }
+  .mil-pdp__trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; margin: 12px 0 0; padding: 0; list-style: none; font: 400 15px / 1.4 var(--mil-serif); color: var(--mil-faint); }
+  .mil-pdp__trust li + li::before { content: '·'; margin: 0 8px; }
+  .mil-pdp__trust a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .mil-pdp__trust a:hover { color: var(--mil-accent); }
   .mil-pdp__ship-note { margin: 14px 0 0; padding: 12px 14px; border: 1px dashed var(--mil-rule); font: 400 16px / 1.45 var(--mil-serif); }
   .mil-pdp__ship-note .mil-meta { margin-right: 6px; color: var(--mil-accent); }
   .mil-pdp__price s { margin-right: 10px; color: var(--mil-faint); }
@@ -710,6 +730,12 @@
     { "type": "text", "id": "box_tag", "label": "Tag", "default": "Included with every hat" },
     { "type": "text", "id": "box_title", "label": "Title", "default": "Arrives in our signature hat box" },
     { "type": "text", "id": "box_text", "label": "Text", "default": "Every hat comes home in its own Millinery hat box, with a ribbon handle to carry it and a place to keep it between wears." },
+    { "type": "header", "content": "Shipping and returns line" },
+    { "type": "checkbox", "id": "trust_on", "label": "Show line under Add to bag", "default": true },
+    { "type": "text", "id": "trust_ship", "label": "Ship time", "default": "Ships next business day", "info": "Hidden on products that have their own shipping note." },
+    { "type": "text", "id": "trust_free", "label": "Shipping offer", "default": "Free shipping over $50" },
+    { "type": "text", "id": "trust_free_skip", "label": "Hide shipping offer on these products", "default": "the-nantucket, the-secret-garden", "info": "Product handles, separated by commas. For products on a different shipping rate." },
+    { "type": "text", "id": "trust_returns", "label": "Returns (links to the return policy)", "default": "30-day returns" },
     { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 16 },
     { "type": "range", "id": "pad_bottom", "label": "Bottom spacing", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 120 }
   ],
