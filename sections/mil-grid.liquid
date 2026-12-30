@@ -38,7 +38,61 @@
         {%- endif -%}
       </h2>
 
-      <ul class="mil-grid__list" role="list">
+      {%- liquid
+        # Shop-by-size bar: which whole-cm sizes the hats on this page cover
+        assign covered = ','
+        assign sized_count = 0
+        if section.settings.size_filter
+          for product in source.products
+            capture hs
+              render 'mil-hat-size', product: product
+            endcapture
+            assign hs = hs | strip
+            if hs != blank
+              assign sized_count = sized_count | plus: 1
+            endif
+            if hs != blank and hs != 'osfm'
+              assign lo = hs | split: '|' | first | plus: 0
+              assign hi = hs | split: '|' | last | plus: 0
+              for c in (lo..hi)
+                assign covered = covered | append: c | append: ','
+              endfor
+            endif
+          endfor
+        endif
+        assign us_sizes = '6 5/8,6 3/4,6 7/8,7,7 1/8,7 1/4,7 3/8,7 1/2,7 5/8,7 3/4,7 7/8,8' | split: ','
+      -%}
+      {%- if sized_count >= 2 -%}
+        <div class="mil-grid__sizes" data-mil-sizebar>
+          <div class="mil-grid__sizes-head">
+            <p class="mil-meta">Shop by size <span class="mil-grid__sizes-unit">(head, cm)</span></p>
+            <label class="mil-grid__sort">
+              <span class="mil-meta">Sort</span>
+              <select data-mil-sort>
+                <option value="">Featured</option>
+                <option value="asc">Size: small to large</option>
+                <option value="desc">Size: large to small</option>
+              </select>
+            </label>
+          </div>
+          <div class="mil-grid__chips" role="group" aria-label="Filter by size">
+            <button type="button" class="mil-grid__chip is-on" data-mil-size="" aria-pressed="true"><b>All</b><small>sizes</small></button>
+            {%- for c in (53..64) -%}
+              {%- assign key = ',' | append: c | append: ',' -%}
+              {%- if covered contains key -%}
+                {%- assign i = c | minus: 53 -%}
+                <button type="button" class="mil-grid__chip" data-mil-size="{{ c }}" aria-pressed="false"><b>{{ c }}</b><small>US {{ us_sizes[i] }}</small></button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          <div class="mil-grid__sizes-foot">
+            <p class="mil-grid__sizes-status" data-mil-size-status aria-live="polite"></p>
+            <button type="button" class="mil-grid__measure" data-mil-size-finder>Don't know your size? <span>Measure in 1 minute &rarr;</span></button>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <ul class="mil-grid__list" role="list" data-mil-gridlist>
         {%- for product in source.products -%}
           {%- liquid
             assign lazy = true
@@ -51,6 +105,13 @@
           <li class="mil-grid__empty mil-meta">Nothing here yet.</li>
         {%- endfor -%}
       </ul>
+      {%- if sized_count >= 2 -%}
+        <div class="mil-grid__none" data-mil-size-none hidden>
+          <p class="mil-grid__none-title">Nothing in <span data-mil-size-none-cm></span> cm right now.</p>
+          <p>Every hat here is one of a kind, so sizes come and go. <a class="mil-link" href="{{ section.settings.fitting_url | default: '/pages/book-a-fitting' }}">Book a fitting</a> and we'll make one to your size, or <button type="button" class="mil-link mil-grid__none-all" data-mil-size-all>see every size</button>.</p>
+        </div>
+        {%- render 'mil-size-finder', shop_url: source.url, fitting_url: section.settings.fitting_url -%}
+      {%- endif -%}
 
       {%- if paginate.pages > 1 and template.name == 'collection' -%}
         <nav class="mil-grid__pages mil-meta" aria-label="Pages">
@@ -131,19 +192,145 @@
     border-bottom: 1px solid var(--mil-rule);
     padding-bottom: 10px;
   }
+  .mil-card__name { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .mil-card__title { font: 500 19px / 1.2 var(--mil-serif); }
+  .mil-card__size { color: var(--mil-faint); font-size: 11px; }
   .mil-card__price { white-space: nowrap; color: var(--mil-faint); }
   .mil-card:hover .mil-card__title { color: var(--mil-accent); }
   .mil-grid__pages, .mil-grid__more { display: flex; justify-content: center; gap: 32px; margin-top: 64px; }
   .mil-grid__more a, .mil-grid__pages a { color: inherit; }
   .mil-grid__empty { grid-column: 1 / -1; padding: 80px 0; text-align: center; }
+  .mil-grid__list > li[hidden] { display: none; }
+
+  .mil-grid__sizes { margin: -8px 0 40px; padding: 18px 0 16px; border-block: 1px solid var(--mil-rule); }
+  .mil-grid__sizes-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .mil-grid__sizes-head p { margin: 0; }
+  .mil-grid__sizes-unit { color: var(--mil-faint); }
+  .mil-grid__sort { display: flex; align-items: center; gap: 8px; }
+  .mil-grid__sort select { padding: 8px 28px 8px 10px; border: 1px solid var(--mil-rule); border-radius: 0; background: var(--mil-paper); color: var(--mil-ink); font: 400 15px / 1.2 var(--mil-serif); }
+  .mil-grid__chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--mil-gutter) * -1); padding-inline: var(--mil-gutter); }
+  .mil-grid__chips::-webkit-scrollbar { display: none; }
+  .mil-grid__chip { flex: 0 0 auto; display: grid; justify-items: center; gap: 2px; min-width: 64px; padding: 9px 10px; border: 1px solid var(--mil-rule); background: none; color: var(--mil-ink); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .mil-grid__chip b { font: 500 20px / 1 var(--mil-serif); }
+  .mil-grid__chip small { font: 400 10px / 1.2 var(--mil-mono); letter-spacing: 0.04em; color: var(--mil-faint); white-space: nowrap; }
+  .mil-grid__chip:hover { border-color: var(--mil-ink); }
+  .mil-grid__chip.is-on { border-color: var(--mil-ink); background: var(--mil-ink); color: var(--mil-paper); }
+  .mil-grid__chip.is-on small { color: inherit; opacity: 0.75; }
+  .mil-grid__chip.is-yours:not(.is-on) { border-color: var(--mil-accent); }
+  .mil-grid__chip.is-yours small::after { content: ' · you'; color: var(--mil-accent); }
+  .mil-grid__sizes-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; margin-top: 12px; }
+  .mil-grid__sizes-status { margin: 0; color: var(--mil-faint); font: italic 16px / 1.3 var(--mil-serif); }
+  .mil-grid__measure { padding: 10px 14px; border: 0; background: var(--mil-ink); color: var(--mil-paper); font: italic 500 17px / 1.2 var(--mil-serif); cursor: pointer; }
+  .mil-grid__measure span { margin-left: 6px; font: 400 11px / 1 var(--mil-mono); letter-spacing: 0.08em; text-transform: uppercase; font-style: normal; }
+  .mil-grid__measure:hover { background: var(--mil-accent); }
+  .mil-grid__none { padding: 40px 0; text-align: center; font-size: 17px; }
+  .mil-grid__none[hidden] { display: none; }
+  .mil-grid__none-title { margin: 0 0 8px; font: 500 26px / 1.2 var(--mil-serif); }
+  .mil-grid__none-all { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 
   @media (max-width: 899px) {
     .mil-grid__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 12px; }
     .mil-card__meta { flex-direction: column; gap: 2px; }
     .mil-card__title { font-size: 16px; }
+    .mil-grid__sizes { margin-top: -16px; margin-bottom: 28px; }
+    .mil-grid__sizes-head { flex-wrap: wrap; }
+    .mil-grid__sort { flex: 1 1 100%; }
+    .mil-grid__sort select { flex: 1; }
+    .mil-grid__measure { width: 100%; padding: 13px 14px; text-align: left; display: grid; gap: 6px; }
+    .mil-grid__measure span { margin-left: 0; }
   }
 </style>
+
+<script>
+  (() => {
+    const style = document.currentScript.previousElementSibling;
+    const root = style?.previousElementSibling;
+    const bar = root?.querySelector('[data-mil-sizebar]');
+    if (!bar || bar.dataset.milReady) return;
+    bar.dataset.milReady = '1';
+    const list = root.querySelector('[data-mil-gridlist]');
+    const items = [...list.children].filter((li) => li.querySelector('.mil-card'));
+    items.forEach((li, i) => (li.dataset.milOrder = i));
+    const chips = [...bar.querySelectorAll('[data-mil-size]')];
+    const status = bar.querySelector('[data-mil-size-status]');
+    const none = root.querySelector('[data-mil-size-none]');
+    const sort = bar.querySelector('[data-mil-sort]');
+    const range = (li) => {
+      const h = li.querySelector('[data-mil-hat]')?.dataset.milHat || '';
+      if (h === 'osfm') return { osfm: true, lo: 999, hi: 999 };
+      if (!h) return { none: true, lo: 1000, hi: 1000 };
+      const [lo, hi] = h.split('|').map(Number);
+      return { lo, hi };
+    };
+
+    const apply = (size, push) => {
+      const s = size ? +size : null;
+      chips.forEach((c) => {
+        const on = c.dataset.milSize === (s ? String(s) : '');
+        c.classList.toggle('is-on', on);
+        c.setAttribute('aria-pressed', on);
+      });
+      let shown = 0;
+      items.forEach((li) => {
+        const r = range(li);
+        const ok = !s || r.osfm || (!r.none && s >= r.lo && s <= r.hi);
+        li.hidden = !ok;
+        if (ok) shown++;
+      });
+      status.textContent = s ? `${shown} ${shown === 1 ? 'hat' : 'hats'} in ${s} cm` : '';
+      if (none) {
+        none.hidden = !s || shown > 0;
+        none.querySelector('[data-mil-size-none-cm]').textContent = s || '';
+      }
+      if (push) {
+        const url = new URL(location.href);
+        s ? url.searchParams.set('size', s) : url.searchParams.delete('size');
+        history.replaceState(null, '', url);
+      }
+    };
+
+    const reorder = () => {
+      const dir = sort.value;
+      const sorted = [...items].sort((a, b) => {
+        if (!dir) return a.dataset.milOrder - b.dataset.milOrder;
+        const ra = range(a), rb = range(b);
+        // Unsized and one-size hats always go last
+        if (ra.lo >= 999 || rb.lo >= 999) return ra.lo - rb.lo || a.dataset.milOrder - b.dataset.milOrder;
+        const d = dir === 'asc' ? ra.lo - rb.lo || ra.hi - rb.hi : rb.hi - ra.hi || rb.lo - ra.lo;
+        return d || a.dataset.milOrder - b.dataset.milOrder;
+      });
+      sorted.forEach((li) => list.appendChild(li));
+    };
+
+    chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.milSize, true)));
+    root.querySelector('[data-mil-size-all]')?.addEventListener('click', () => apply('', true));
+    sort.addEventListener('change', () => {
+      reorder();
+      const url = new URL(location.href);
+      sort.value ? url.searchParams.set('sort_size', sort.value) : url.searchParams.delete('sort_size');
+      history.replaceState(null, '', url);
+    });
+
+    // Mark the shopper's own size (saved by the size finder) and jump to it after measuring
+    const markYours = (cm) => {
+      const s = cm != null && window.milSizeFinder ? window.milSizeFinder.size(cm) : null;
+      chips.forEach((c) => c.classList.toggle('is-yours', !!s && c.dataset.milSize === String(s)));
+      return s;
+    };
+    document.addEventListener('mil:size', (e) => {
+      const s = markYours(e.detail.cm);
+      if (s && chips.some((c) => c.dataset.milSize === String(s))) apply(s, true);
+    });
+
+    const params = new URL(location.href).searchParams;
+    if (['asc', 'desc'].includes(params.get('sort_size'))) { sort.value = params.get('sort_size'); reorder(); }
+    requestAnimationFrame(() => {
+      markYours(window.milSizeFinder?.get() ?? null);
+      const p = parseInt(params.get('size'), 10);
+      if (p >= 48 && p <= 68) apply(p, false);
+    });
+  })();
+</script>
 
 {% schema %}
 {
@@ -154,6 +341,8 @@
     { "type": "collection", "id": "collection", "label": "Collection", "info": "Used everywhere except collection pages." },
     { "type": "checkbox", "id": "fallback_all", "label": "Show all products if no collection is picked", "default": true },
     { "type": "link_list", "id": "index_menu", "label": "Category index menu", "info": "Collection pages only. Shown as a row of tags above the grid." },
+    { "type": "checkbox", "id": "size_filter", "label": "Show shop-by-size bar", "default": true, "info": "Shows when at least 2 products have a hat size (Hat Size option, or \"Size: 58/59 cm\" in the description)." },
+    { "type": "url", "id": "fitting_url", "label": "Fitting page", "info": "Leave empty to use /pages/book-a-fitting" },
     { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 2, "max": 5, "step": 1, "default": 3 },
     { "type": "range", "id": "per_page", "label": "Products shown", "min": 3, "max": 48, "step": 3, "default": 24 },
     { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 200, "step": 8, "unit": "px", "default": 40 },

@@ -132,12 +132,59 @@
         </div>
       {%- endif -%}
 
+      {%- liquid
+        # Hat size, read from a "Hat Size" option or "Size: 58/59 cm" in the description
+        capture hat_size
+          render 'mil-hat-size', product: product
+        endcapture
+        assign hat_size = hat_size | strip
+        assign us_sizes = '6 5/8,6 3/4,6 7/8,7,7 1/8,7 1/4,7 3/8,7 1/2,7 5/8,7 3/4,7 7/8,8' | split: ','
+      -%}
+      {%- if hat_size != blank and section.settings.show_hat_size -%}
+        <div class="mil-pdp__size" data-mil-hat="{{ hat_size }}">
+          <div class="mil-pdp__size-main">
+            <span class="mil-meta">Size</span>
+            {%- if hat_size == 'osfm' -%}
+              <strong class="mil-pdp__size-cm">One size fits most</strong>
+            {%- else -%}
+              {%- liquid
+                assign lo = hat_size | split: '|' | first | plus: 0
+                assign hi = hat_size | split: '|' | last | plus: 0
+                assign gap = hi | minus: lo
+                assign lo_i = lo | minus: 53
+                assign hi_i = hi | minus: 53
+                assign lo_in = lo | divided_by: 2.54 | round: 1
+                assign hi_in = hi | divided_by: 2.54 | round: 1
+              -%}
+              <strong class="mil-pdp__size-cm">
+                {%- if gap == 0 -%}{{ lo }} cm{%- elsif gap == 1 -%}{{ lo }}/{{ hi }} cm{%- else -%}{{ lo }}–{{ hi }} cm{%- endif -%}
+              </strong>
+              <span class="mil-pdp__size-alt">
+                {%- if lo_i >= 0 and hi_i < us_sizes.size -%}
+                  US {{ us_sizes[lo_i] }}{% if gap > 0 %} to {{ us_sizes[hi_i] }}{% endif %} ·
+                {% endif -%}
+                {{ lo_in }}{% if gap > 0 %}–{{ hi_in }}{% endif %} in
+              </span>
+            {%- endif -%}
+          </div>
+          {%- if one_of_one or product.variants.size == 1 -%}
+            <p class="mil-pdp__size-note">{% if one_of_one %}One of one, made in this size only.{% else %}Made in this size only.{% endif %}{% if section.settings.custom_title != blank %} Need another size? <a class="mil-link" href="{{ section.settings.custom_link | default: '/pages/book-a-fitting' }}">Book a fitting</a>.{% endif %}</p>
+          {%- endif -%}
+          <p class="mil-pdp__size-you" data-mil-size-you hidden></p>
+          <button type="button" class="mil-pdp__measure" data-mil-size-finder>
+            <span class="mil-pdp__measure-q">Not sure of your size?</span>
+            <span class="mil-pdp__measure-a">Measure your head in 1 minute &rarr;</span>
+          </button>
+        </div>
+      {%- endif -%}
+
       {%- form 'product', product, id: form_id, class: 'mil-pdp__form' -%}
         <input type="hidden" name="id" value="{{ current.id }}" data-mil-variant-id>
 
         {%- unless product.has_only_default_variant -%}
           {%- for option in product.options_with_values -%}
-            <fieldset class="mil-pdp__option">
+            {%- assign opt_lc = option.name | downcase -%}
+            <fieldset class="mil-pdp__option"{% if hat_size != blank and section.settings.show_hat_size and opt_lc contains 'size' and option.values.size == 1 %} hidden{% endif %}>
               <legend class="mil-meta">
                 {{ option.name }}
                 {%- if section.settings.size_guide_label != blank and option.name contains 'ize' -%}
@@ -300,6 +347,9 @@
     </div>
   </div>
 
+  {%- if hat_size != blank and section.settings.show_hat_size -%}
+    {%- render 'mil-size-finder', hat: hat_size, fitting_url: section.settings.custom_link -%}
+  {%- endif -%}
   <script type="application/json" data-mil-variants>
     {{ product.variants | json }}
   </script>
@@ -366,6 +416,20 @@
   .mil-pdp__ship-note .mil-meta { margin-right: 6px; color: var(--mil-accent); }
   .mil-pdp__price s { margin-right: 10px; color: var(--mil-faint); }
 
+  .mil-pdp__size { margin: -8px 0 24px; padding: 16px 18px; border: 1px solid var(--mil-ink); }
+  .mil-pdp__size-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .mil-pdp__size-main .mil-meta { flex: 0 0 100%; color: var(--mil-accent); }
+  .mil-pdp__size-cm { font: 500 30px / 1.1 var(--mil-serif); }
+  .mil-pdp__size-alt { color: var(--mil-faint); font-size: 16px; }
+  .mil-pdp__size-note { margin: 8px 0 0; color: var(--mil-faint); font-size: 15px; }
+  .mil-pdp__size-you { margin: 10px 0 0; padding: 8px 10px; background: var(--mil-tile); font: 500 17px / 1.35 var(--mil-serif); }
+  .mil-pdp__size-you[hidden] { display: none; }
+  .mil-pdp__measure { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; width: 100%; margin-top: 14px; padding: 14px 16px; border: 0; background: var(--mil-ink); color: var(--mil-paper); text-align: left; cursor: pointer; transition: background 0.15s; }
+  .mil-pdp__measure:hover { background: var(--mil-accent); }
+  .mil-pdp__measure:focus-visible { outline: 2px solid var(--mil-accent); outline-offset: 2px; }
+  .mil-pdp__measure-q { font: italic 500 19px / 1.2 var(--mil-serif); }
+  .mil-pdp__measure-a { font: 400 12px / 1.3 var(--mil-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .mil-pdp__option[hidden] { display: none; }
   .mil-pdp__option { margin: 0 0 20px; padding: 0; border: 0; }
   .mil-pdp__option legend { display: flex; justify-content: space-between; width: 100%; margin-bottom: 10px; }
   .mil-pdp__guide { text-transform: none; letter-spacing: 0; font: italic 15px var(--mil-serif); }
@@ -578,6 +642,27 @@
     if (startId) showMedia(startId, false);
     else setCurrent(0);
 
+    // "Your size": once the shopper has measured (saved on this device), say if this hat fits
+    const sizeBox = root.querySelector('[data-mil-hat]');
+    const you = root.querySelector('[data-mil-size-you]');
+    const sayFit = () => {
+      const sf = window.milSizeFinder;
+      const cm = sf?.get();
+      if (!sizeBox || !you || !sf || cm == null) return;
+      const s = sf.size(cm);
+      const f = sf.fit(sizeBox.dataset.milHat, cm);
+      const text = {
+        fits: `Your size is ${s} cm. This hat fits you.`,
+        small: `Your size is ${s} cm, so this hat will likely be too small.`,
+        big: `Your size is ${s} cm, so this hat will likely be too big.`,
+        osfm: `Your size is ${s} cm. This hat is one size fits most.`,
+      }[f];
+      you.hidden = !text;
+      if (text) you.textContent = text;
+    };
+    document.addEventListener('mil:size', sayFit);
+    requestAnimationFrame(sayFit);
+
     // "Size guide" link opens and scrolls to the size-guide accordion
     root.querySelector('[data-mil-open-guide]')?.addEventListener('click', (e) => {
       const guide = root.querySelector('[data-mil-guide]');
@@ -597,6 +682,8 @@
     { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show Buy it now / Shop Pay button", "default": true },
     { "type": "text", "id": "description_label", "label": "Description heading", "default": "Details" },
     { "type": "text", "id": "size_guide_label", "label": "Size guide link text", "default": "Size guide", "info": "Shows next to a Size option and opens the accordion marked as size guide." },
+    { "type": "header", "content": "Hat size" },
+    { "type": "checkbox", "id": "show_hat_size", "label": "Show hat size box and size finder", "default": true, "info": "Reads the size from a Hat Size option, or from \"Size: 58/59 cm\" or \"one size fits most\" in the description." },
     { "type": "header", "content": "Sized-to-order field" },
     { "type": "text", "id": "size_collection", "label": "Show for products in collection (handle)", "default": "leather-goods", "info": "Products in this collection get a required size box. Leave empty to turn off." },
     { "type": "text", "id": "size_label", "label": "Field label", "default": "Your size" },
