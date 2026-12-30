@@ -4,6 +4,7 @@
   @param {object} product - The product to show
   @param {string} [sizes] - Image sizes attribute
   @param {boolean} [lazy] - Lazy-load the image (default true)
+  @param {boolean} [show_size] - Show the hat size under the name (default true)
 {% enddoc %}
 {%- liquid
   assign img = product.featured_media.preview_image
@@ -13,8 +14,27 @@
     assign load = 'eager'
   endif
   assign sizes = sizes | default: '(min-width: 900px) 25vw, 50vw'
+  capture hat_size
+    render 'mil-hat-size', product: product
+  endcapture
+  assign hat_size = hat_size | strip
+  assign size_text = ''
+  if hat_size == 'osfm'
+    assign size_text = 'One size fits most'
+  elsif hat_size != blank
+    assign lo = hat_size | split: '|' | first | plus: 0
+    assign hi = hat_size | split: '|' | last | plus: 0
+    assign gap = hi | minus: lo
+    if gap == 0
+      assign size_text = lo | append: ' cm'
+    elsif gap == 1
+      assign size_text = lo | append: '/' | append: hi | append: ' cm'
+    else
+      assign size_text = lo | append: '–' | append: hi | append: ' cm'
+    endif
+  endif
 -%}
-<a class="mil-card" href="{{ product.url }}">
+<a class="mil-card" href="{{ product.url }}"{% if hat_size != blank %} data-mil-hat="{{ hat_size }}"{% endif %}>
   <span class="mil-card__media mil-linen">
     {%- if img -%}
       {{
@@ -44,7 +64,12 @@
     {%- endif -%}
   </span>
   <span class="mil-card__meta">
-    <span class="mil-card__title">{{ product.title }}</span>
+    <span class="mil-card__name">
+      <span class="mil-card__title">{{ product.title }}</span>
+      {%- if size_text != blank and show_size != false -%}
+        <span class="mil-card__size mil-meta">{% if hat_size != 'osfm' %}Size {% endif %}{{ size_text }}</span>
+      {%- endif -%}
+    </span>
     <span class="mil-card__price mil-meta">
       {%- if product.available -%}
         {%- if product.price_varies -%}From {% endif -%}

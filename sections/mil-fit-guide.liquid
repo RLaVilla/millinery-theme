@@ -8,7 +8,9 @@
     {%- if section.settings.tag != blank -%}<span class="mil-tag mil-fg__tag">{{ section.settings.tag }}</span>{%- endif -%}
     <h1 class="mil-fg__title">{{ section.settings.title | default: page.title }}</h1>
     {%- if section.settings.intro != blank -%}<div class="mil-fg__intro">{{ section.settings.intro }}</div>{%- endif -%}
+    <button type="button" class="mil-btn mil-fg__finder" data-mil-size-finder>Work out my size for me</button>
   </header>
+  {%- render 'mil-size-finder', guide_url: page.url -%}
 
   <div class="mil-fg__layout">
     <section class="mil-fg__steps" aria-labelledby="FgSteps-{{ section.id }}">
@@ -78,6 +80,7 @@
 </div>
 
 <style>
+  .mil-fg__finder { margin-top: 18px; }
   #shopify-section-{{ section.id }} { --mil-pt: calc({{ section.settings.pad_top }}px * var(--mil-space, 1)); --mil-pb: calc({{ section.settings.pad_bottom }}px * var(--mil-space, 1)); }
   .mil-fg { padding-block: var(--mil-pt) var(--mil-pb); }
   .mil-fg__head { max-width: 760px; margin-bottom: clamp(36px, 5vw, 64px); }

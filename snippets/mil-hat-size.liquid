@@ -1,0 +1,59 @@
+{% doc %}
+  The Millinery — reads a hat's size and prints it as "min|max" in whole cm
+  (e.g. "58|59" for "58/59 cm", "58|61" for "58 - 61 cm", "55|55" for "55 cm"),
+  "osfm" for one size fits most, or nothing if no hat size is found.
+
+  Looks first for a single-value option named like "Hat Size", then for
+  "Size: 58/59 cm" (or "Size 58/ 59 cm", "Sizes 60/61 cm") in the description.
+  Numbers outside 50-66 cm are ignored, so belt sizes never count as hat sizes.
+
+  Use with capture:
+  {% capture hat_size %}{% render 'mil-hat-size', product: product %}{% endcapture %}
+
+  @param {object} product - The product
+{% enddoc %}
+{%- liquid
+  assign raw = ''
+  for opt in product.options_with_values
+    assign opt_name = opt.name | downcase
+    if opt_name contains 'size' and opt.values.size == 1
+      assign raw = opt.values.first
+      break
+    endif
+  endfor
+
+  assign text = product.description | strip_html | downcase | replace: '&nbsp;', ' ' | replace: ' ', ' '
+  assign osfm = false
+  if raw == blank and text contains 'one size fits most'
+    assign osfm = true
+  endif
+
+  if raw == blank and osfm == false and text contains 'size'
+    assign parts = text | split: 'size'
+    for part in parts offset: 1
+      if part contains 'cm'
+        assign candidate = part | split: 'cm' | first | strip | remove_first: 's' | remove_first: ':' | strip
+        assign first_char = candidate | slice: 0
+        if first_char != blank and '0123456789' contains first_char and candidate.size < 14
+          assign raw = candidate
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  if osfm
+    echo 'osfm'
+  elsif raw != blank
+    assign norm = raw | downcase | remove: 'cm' | remove: ' ' | replace: '–', '/' | replace: '-', '/'
+    assign nums = norm | split: '/'
+    assign lo = nums.first | plus: 0 | round
+    assign hi = nums.last | plus: 0 | round
+    if hi < lo
+      assign hi = lo
+    endif
+    if lo >= 50 and hi <= 66
+      echo lo | append: '|' | append: hi
+    endif
+  endif
+-%}

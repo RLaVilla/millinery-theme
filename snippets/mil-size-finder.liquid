@@ -1,0 +1,200 @@
+{% doc %}
+  The Millinery — "Find your size" popup. A one-minute how-to-measure with a
+  string or tape, plus a box that turns the number into a hat size (cm, inches,
+  US size, S-XL). The size is saved on the shopper's device, so product pages
+  can say "this one fits you" and the shop grid can show only their size.
+
+  Opens from any element with data-mil-size-finder on the page.
+
+  @param {string} [hat] - This hat's size from mil-hat-size ("58|59" or "osfm"), for a fit check
+  @param {string} [shop_url] - Where "Show hats in my size" goes (default /collections/all-hats)
+  @param {string} [guide_url] - Full fit guide page
+  @param {string} [fitting_url] - Book a fitting page
+{% enddoc %}
+{%- liquid
+  assign shop_url = shop_url | default: '/collections/all-hats'
+  assign guide_url = guide_url | default: '/pages/the-millinery-fit-guide'
+  assign fitting_url = fitting_url | default: '/pages/book-a-fitting'
+-%}
+<dialog class="mil-sf" id="MilSizeDialog" data-mil-sf data-hat="{{ hat | strip | escape }}" data-shop="{{ shop_url | escape }}" aria-labelledby="MilSizeFinderTitle">
+  <div class="mil-sf__box">
+    <button type="button" class="mil-sf__close" data-mil-sf-close aria-label="Close">&times;</button>
+    <span class="mil-tag mil-sf__tag">Takes one minute</span>
+    <h2 class="mil-sf__title" id="MilSizeFinderTitle">Find your hat size</h2>
+    <p class="mil-sf__lede">All you need is a tape measure, or a piece of string and a ruler.</p>
+
+    <div class="mil-sf__how">
+      <svg class="mil-sf__art" viewBox="0 0 160 150" aria-hidden="true">
+        <path d="M80 18c-30 0-50 22-50 52 0 18 6 30 14 40 6 8 8 18 8 30h56c0-12 2-22 8-30 8-10 14-22 14-40 0-30-20-52-50-52z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M30 68c6 10 94 10 100 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 4" opacity=".5"/>
+        <path d="M30 66c4-8 96-8 100 0" fill="none" class="mil-sf__tape" stroke-width="7" stroke-linecap="round"/>
+        <path d="M44 58v6M56 56v6M68 55v6M80 55v6M92 55v6M104 56v6M116 58v6" stroke="currentColor" stroke-width="1"/>
+        <path d="M62 84c4 3 8 3 12 0M86 84c4 3 8 3 12 0M80 92v14l-5 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <text x="138" y="62" font-size="11" fill="currentColor" font-family="monospace">1 in</text>
+        <path d="M134 66v16" stroke="currentColor" stroke-width="1"/>
+      </svg>
+      <ol class="mil-sf__steps" role="list">
+        <li><span class="mil-tag">01</span> Wrap the tape (or string) around your head where a hat sits: across your forehead about 1 inch above your eyebrows, just above your ears, and around the back of your head.</li>
+        <li><span class="mil-tag">02</span> Keep it level and snug, not tight. Read where it meets. With string, pinch that spot and lay it flat on a ruler.</li>
+        <li><span class="mil-tag">03</span> Measure twice and type the number below. Between two sizes? Go with the bigger one.</li>
+      </ol>
+    </div>
+
+    <form class="mil-sf__calc" data-mil-sf-form novalidate>
+      <label class="mil-meta" for="MilSfInput">Your head measures</label>
+      <div class="mil-sf__row">
+        <input id="MilSfInput" type="number" inputmode="decimal" step="0.1" min="15" max="70" placeholder="e.g. 58" required data-mil-sf-input>
+        <div class="mil-sf__unit" role="radiogroup" aria-label="Unit">
+          <label><input type="radio" name="mil-sf-unit" value="cm" checked><span>cm</span></label>
+          <label><input type="radio" name="mil-sf-unit" value="in"><span>inches</span></label>
+        </div>
+        <button type="submit" class="mil-btn mil-sf__go">Get my size</button>
+      </div>
+      <p class="mil-sf__err" data-mil-sf-err hidden>That doesn't look like a head measurement. Most adults measure between 53 and 63 cm (21 to 25 inches).</p>
+    </form>
+
+    <div class="mil-sf__result" data-mil-sf-result aria-live="polite" hidden>
+      <p class="mil-meta">Your hat size</p>
+      <p class="mil-sf__big" data-mil-sf-big></p>
+      <p class="mil-sf__sub" data-mil-sf-sub></p>
+      <p class="mil-sf__fit" data-mil-sf-fit hidden></p>
+      <div class="mil-sf__btns">
+        <a class="mil-btn" href="{{ shop_url }}" data-mil-sf-shop>Show hats in my size</a>
+        <a class="mil-btn mil-btn--ghost" href="{{ fitting_url }}">Book a fitting</a>
+      </div>
+    </div>
+
+    <p class="mil-sf__foot">
+      Still unsure? <a class="mil-link" href="{{ guide_url }}">See the full size chart</a> or <a class="mil-link" href="{{ fitting_url }}">come in for a fitting</a> and we'll measure you.
+    </p>
+  </div>
+</dialog>
+
+<style>
+  .mil-sf { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--mil-ink); background: var(--mil-paper); color: var(--mil-ink); overflow: auto; overscroll-behavior: contain; }
+  .mil-sf::backdrop { background: rgb(20 18 16 / 0.55); }
+  .mil-sf__box { position: relative; padding: clamp(22px, 5vw, 40px); }
+  .mil-sf__close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; background: none; color: inherit; font: 400 30px / 1 var(--mil-serif); cursor: pointer; }
+  .mil-sf__tag { color: var(--mil-accent); }
+  .mil-sf__title { margin: 12px 0 6px; font: 500 clamp(30px, 6vw, 40px) / 1.05 var(--mil-serif); text-transform: none; letter-spacing: -0.01em; }
+  .mil-sf__lede { margin: 0 0 20px; color: var(--mil-faint); font-size: 17px; }
+  .mil-sf__how { display: grid; grid-template-columns: 130px 1fr; gap: 20px; align-items: start; }
+  .mil-sf__art { width: 100%; height: auto; color: var(--mil-ink); }
+  .mil-sf__tape { stroke: var(--mil-accent); }
+  .mil-sf__steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.45; }
+  .mil-sf__steps .mil-tag { margin-right: 6px; color: var(--mil-accent); }
+  .mil-sf__calc { margin: 24px 0 0; padding: 18px; border: 3px double var(--mil-ink); }
+  .mil-sf__calc > label { display: block; margin-bottom: 10px; }
+  .mil-sf__row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mil-sf__row input[type='number'] { flex: 1 1 110px; min-width: 0; padding: 12px 13px; border: 1px solid var(--mil-rule); border-radius: 0; background: #fff; color: var(--mil-ink); font: 400 20px / 1.2 var(--mil-serif); }
+  .mil-sf__row input[type='number']:focus { outline: 1px solid var(--mil-ink); border-color: var(--mil-ink); }
+  .mil-sf__unit { display: flex; }
+  .mil-sf__unit label { position: relative; cursor: pointer; }
+  .mil-sf__unit input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .mil-sf__unit span { display: block; padding: 13px 12px; border: 1px solid var(--mil-rule); font: 400 16px / 1 var(--mil-serif); }
+  .mil-sf__unit label + label span { border-left: 0; }
+  .mil-sf__unit input:checked + span { border-color: var(--mil-ink); background: var(--mil-tile); }
+  .mil-sf__unit input:focus-visible + span { outline: 1px solid var(--mil-ink); outline-offset: 2px; }
+  .mil-sf__go { flex: 1 1 100%; }
+  .mil-sf__err { margin: 10px 0 0; color: var(--mil-accent); font-size: 15px; }
+  .mil-sf__result { margin-top: 20px; padding: 18px; background: var(--mil-tile); }
+  .mil-sf__result .mil-meta { margin: 0; }
+  .mil-sf__big { margin: 4px 0 2px; font: 500 34px / 1.1 var(--mil-serif); }
+  .mil-sf__sub { margin: 0; color: var(--mil-faint); font-size: 16px; }
+  .mil-sf__fit { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--mil-accent); background: var(--mil-paper); font: 500 18px / 1.35 var(--mil-serif); }
+  .mil-sf__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .mil-sf__btns .mil-btn { text-align: center; }
+  .mil-sf__foot { margin: 20px 0 0; color: var(--mil-faint); font-size: 15px; }
+  [data-mil-sf] [hidden] { display: none; }
+  @media (max-width: 599px) {
+    .mil-sf { width: 100vw; max-width: 100vw; max-height: 92dvh; margin: auto 0 0; border-width: 1px 0 0; }
+    .mil-sf__how { grid-template-columns: 1fr; }
+    .mil-sf__art { width: 120px; justify-self: center; }
+    .mil-sf__btns { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  (() => {
+    const dlg = document.currentScript.previousElementSibling.previousElementSibling;
+    if (!dlg?.matches('[data-mil-sf]')) return;
+    // Only one popup per page: if another section already set one up, drop this copy
+    if (window.milSizeFinder) { dlg.remove(); return; }
+
+    const US = { 53: '6 5/8', 54: '6 3/4', 55: '6 7/8', 56: '7', 57: '7 1/8', 58: '7 1/4', 59: '7 3/8', 60: '7 1/2', 61: '7 5/8', 62: '7 3/4', 63: '7 7/8', 64: '8' };
+    const letter = (cm) => (cm <= 54 ? 'XS' : cm <= 56 ? 'S' : cm <= 58 ? 'M' : cm <= 60 ? 'L' : cm <= 62 ? 'XL' : 'XXL');
+    const KEY = 'milHeadCm';
+    const api = {
+      US,
+      letter,
+      get() { const v = parseFloat(localStorage.getItem(KEY)); return Number.isFinite(v) ? v : null; },
+      set(cm) { try { localStorage.setItem(KEY, String(cm)); } catch {} document.dispatchEvent(new CustomEvent('mil:size', { detail: { cm } })); },
+      // Whole-cm size to shop by: halves round up (between sizes, go bigger)
+      size(cm) { return Math.round(cm + 0.001); },
+      // hat is "58|59", "osfm" or ""; returns 'fits' | 'small' | 'big' | 'osfm' | null
+      fit(hat, cm) {
+        if (!hat || cm == null) return null;
+        if (hat === 'osfm') return 'osfm';
+        const [lo, hi] = hat.split('|').map(Number);
+        const s = api.size(cm);
+        return s < lo ? 'big' : s > hi ? 'small' : 'fits';
+      },
+      open() { dlg.showModal(); },
+    };
+    window.milSizeFinder = api;
+
+    const form = dlg.querySelector('[data-mil-sf-form]');
+    const input = dlg.querySelector('[data-mil-sf-input]');
+    const err = dlg.querySelector('[data-mil-sf-err]');
+    const result = dlg.querySelector('[data-mil-sf-result]');
+    const shop = dlg.querySelector('[data-mil-sf-shop]');
+    const fitEl = dlg.querySelector('[data-mil-sf-fit]');
+    const hat = dlg.dataset.hat;
+
+    const show = (cm) => {
+      const s = api.size(cm);
+      const inches = (cm / 2.54).toFixed(1);
+      dlg.querySelector('[data-mil-sf-big]').textContent = `${s} cm${US[s] ? ` · US ${US[s]}` : ''}`;
+      dlg.querySelector('[data-mil-sf-sub]').textContent = `Head ${+cm.toFixed(1)} cm (${inches} in) · size ${letter(s)}`;
+      const url = new URL(dlg.dataset.shop, location.origin);
+      url.searchParams.set('size', s);
+      shop.href = url.pathname + url.search;
+      const f = api.fit(hat, cm);
+      const msg = {
+        fits: 'Good news: this hat is your size.',
+        small: 'This hat will likely be too small for you. Tap below to see hats in your size, or book a fitting and we can make one for you.',
+        big: 'This hat will likely be too big for you. Tap below to see hats in your size, or book a fitting and we can make one for you.',
+        osfm: 'This hat is one size fits most.',
+      }[f];
+      fitEl.hidden = !msg;
+      if (msg) fitEl.textContent = msg;
+      result.hidden = false;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const unit = form.querySelector('[name="mil-sf-unit"]:checked').value;
+      let cm = parseFloat(String(input.value).replace(',', '.'));
+      if (unit === 'in') cm *= 2.54;
+      const ok = Number.isFinite(cm) && cm >= 48 && cm <= 68;
+      err.hidden = ok;
+      if (!ok) { result.hidden = true; return; }
+      cm = Math.round(cm * 10) / 10;
+      api.set(cm);
+      show(cm);
+    });
+
+    const saved = api.get();
+    if (saved) { input.value = saved; show(saved); }
+
+    dlg.querySelector('[data-mil-sf-close]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-mil-size-finder]');
+      if (!t) return;
+      e.preventDefault();
+      dlg.showModal();
+      if (!api.get()) setTimeout(() => input.focus({ preventScroll: true }), 50);
+    });
+  })();
+</script>

@@ -45,14 +45,14 @@
         "sz1": {
           "type": "size",
           "settings": {
-            "cm": "54.0",
+            "cm": "53.9",
             "size": "6 3/4"
           }
         },
         "sz2": {
           "type": "size",
           "settings": {
-            "cm": "55.6",
+            "cm": "54.9",
             "size": "6 7/8"
           }
         },
@@ -66,42 +66,42 @@
         "sz4": {
           "type": "size",
           "settings": {
-            "cm": "57.2",
+            "cm": "56.9",
             "size": "7 1/8"
           }
         },
         "sz5": {
           "type": "size",
           "settings": {
-            "cm": "57.8",
+            "cm": "57.9",
             "size": "7 1/4"
           }
         },
         "sz6": {
           "type": "size",
           "settings": {
-            "cm": "58.7",
+            "cm": "58.9",
             "size": "7 3/8"
           }
         },
         "sz7": {
           "type": "size",
           "settings": {
-            "cm": "59.7",
+            "cm": "59.9",
             "size": "7 1/2"
           }
         },
         "sz8": {
           "type": "size",
           "settings": {
-            "cm": "60.3",
+            "cm": "60.9",
             "size": "7 5/8"
           }
         },
         "sz9": {
           "type": "size",
           "settings": {
-            "cm": "61.0",
+            "cm": "61.8",
             "size": "7 3/4"
           }
         }
