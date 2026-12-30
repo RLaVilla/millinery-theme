@@ -261,7 +261,7 @@
       // Keep the active thumbnail visible in its own row only; never scroll the page
       const row = thumbs[cur].parentElement;
       if (row && row.scrollWidth > row.clientWidth) {
-        // Line the thumbnail up with the page margin, where the row snaps anyway
+        // Line the active thumbnail up with the page margin, where the row snaps anyway
         const pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
         const left = thumbs[cur].getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - pad;
         row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
