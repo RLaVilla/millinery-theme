@@ -243,6 +243,28 @@
           assign is_hat = true
         endif
       -%}
+      {%- liquid
+        # Hat box note: products in the box collection (default all-hats)
+        assign box_key = ',' | append: section.settings.box_collection | append: ','
+        assign show_box = false
+        if section.settings.box_on and section.settings.box_collection != blank and size_handles contains box_key
+          assign show_box = true
+        endif
+      -%}
+      {%- if show_box -%}
+        <div class="mil-pdp__box">
+          {%- if section.settings.box_image != blank -%}
+            {{ section.settings.box_image | image_url: width: 400 | image_tag: widths: '200, 300, 400', sizes: '120px', loading: 'lazy', alt: 'The Millinery hat box', class: 'mil-pdp__box-img' }}
+          {%- else -%}
+            <img class="mil-pdp__box-img" src="{{ 'mil-hat-box.jpg' | asset_url }}" width="600" height="600" loading="lazy" alt="The Millinery hat box">
+          {%- endif -%}
+          <div>
+            <span class="mil-tag">{{ section.settings.box_tag }}</span>
+            <p class="mil-pdp__box-title">{{ section.settings.box_title }}</p>
+            <p class="mil-pdp__box-text">{{ section.settings.box_text }}</p>
+          </div>
+        </div>
+      {%- endif -%}
       {%- if section.settings.custom_title != blank and is_hat -%}
         <div class="mil-pdp__custom">
           <span class="mil-tag">{{ section.settings.custom_tag }}</span>
@@ -384,6 +406,11 @@
   .mil-pdp__custom-title { margin: 12px 0 4px; font: 500 22px / 1.2 var(--mil-serif); }
   .mil-pdp__custom-text { margin: 0 0 10px; color: var(--mil-faint); font-size: 16px; }
   .mil-pdp__custom-links { margin: 0; font-size: 16px; }
+  .mil-pdp__box { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; margin: 22px 0 0; padding: 12px 16px 12px 12px; background: var(--mil-tile); }
+  .mil-pdp__box-img { display: block; width: 112px; height: 112px; object-fit: cover; }
+  .mil-pdp__box .mil-tag { color: var(--mil-accent); }
+  .mil-pdp__box-title { margin: 6px 0 4px; font: 500 20px / 1.2 var(--mil-serif); }
+  .mil-pdp__box-text { margin: 0; color: var(--mil-faint); font-size: 15px; line-height: 1.45; }
 
   .mil-pdp__details { margin-top: 8px; }
   .mil-pdp .mil-faq { border-top: 1px solid var(--mil-rule); }
@@ -589,6 +616,13 @@
     { "type": "text", "id": "custom_text", "label": "Text", "default": "Reserve a private fitting at the Keansburg studio and we'll make one to your size." },
     { "type": "url", "id": "custom_link", "label": "Link", "info": "Leave empty to use /pages/book-a-fitting" },
     { "type": "text", "id": "phone", "label": "Phone", "info": "Leave empty to hide the phone number." },
+    { "type": "header", "content": "Hat box" },
+    { "type": "checkbox", "id": "box_on", "label": "Show hat box note", "default": true },
+    { "type": "text", "id": "box_collection", "label": "Show for products in collection (handle)", "default": "all-hats", "info": "Shows under Add to bag on products in this collection." },
+    { "type": "image_picker", "id": "box_image", "label": "Photo", "info": "Leave empty to use the built-in hat box photo." },
+    { "type": "text", "id": "box_tag", "label": "Tag", "default": "Included with every hat" },
+    { "type": "text", "id": "box_title", "label": "Title", "default": "Arrives in our signature hat box" },
+    { "type": "text", "id": "box_text", "label": "Text", "default": "Every hat comes home in its own Millinery hat box, with a ribbon handle to carry it and a place to keep it between wears." },
     { "type": "range", "id": "pad_top", "label": "Top spacing", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 16 },
     { "type": "range", "id": "pad_bottom", "label": "Bottom spacing", "min": 0, "max": 240, "step": 8, "unit": "px", "default": 120 }
   ],
