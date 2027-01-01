@@ -1,0 +1,26 @@
+{
+  "sections": {
+    "main": {
+      "type": "mil-product",
+      "blocks": {
+        "ship": {
+          "type": "accordion",
+          "settings": {
+            "title": "Shipping & returns",
+            "content": "<p>Orders are expected to begin shipping January 11, once the fragrance packaging arrives. Shipping rates are shown at checkout.</p><p>Returns follow our 30-day <a href=\"/policies/refund-policy\">return policy</a>. Read the full <a href=\"/policies/shipping-policy\">shipping policy</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "ship"
+      ],
+      "settings": {
+        "pad_top": 16,
+        "description_label": "Details"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
